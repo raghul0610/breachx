@@ -470,11 +470,8 @@ function ParticipantEditor({
     const highestSeverity = (["critical", "high", "medium", "low"] as const).find((severity) => nodeFindings.some((finding) => finding.severity === severity));
     return { ...node, data: { ...node.data, evaluationSeverity: highestSeverity, evaluationCount: nodeFindings.length }, className: [node.className, active ? "request-trace-node is-active" : "", complete ? "request-trace-node is-complete" : "", highestSeverity ? "has-evaluation-issue" : ""].filter(Boolean).join(" ") };
   }), [nodes, requestTraceEdges, requestTraceStep, activeEvaluationResult]);
-  const selected = nodes.find((node) => node.id === selectedId);
-  const selectedEdge = edges.find((edge) => edge.id === selectedEdgeId);
   const hasGraphSelection = nodes.some((node) => node.selected) || edges.some((edge) => edge.selected) || Boolean(selectedId) || Boolean(selectedEdgeId);
   const selectedCatalogItem = CATALOG.find((item) => item.typeKey === selectedCatalogTypeKey);
-  const selectedKnowledge = selectedCatalogItem ? getComponentKnowledge(selectedCatalogItem) : null;
   const canSubmit =
     applicationName.trim().length > 0 &&
     applicationDescription.trim().length > 0 &&
@@ -848,7 +845,7 @@ function ParticipantEditor({
           <button type="button" onClick={redo} disabled={futureRef.current.length === 0} title="Redo · Ctrl/Cmd+Shift+Z" aria-label="Redo"><Redo2 size={15} /></button>
           <button type="button" onClick={() => save(submitted ? "submitted" : "draft")} disabled={persisting} title="Save · Ctrl/Cmd+S" aria-label="Save"><Save size={15} /></button>
           <button type="button" onClick={runRequestTrace} disabled={!nodes.length} title="Trace flow · Ctrl/Cmd+Enter" aria-label="Trace flow"><Link2 size={15} /></button>
-          <button type="button" onClick={() => setChatOpen((open) => !open)} data-ai-chat-toggle title="ANCHON AI · Ctrl/Cmd+/" aria-label="Toggle ANCHON AI"><AnchonLogo size={19} /></button>
+          <button type="button" onClick={() => { setChatOpen((open) => !open); setComponentLibraryOpen(false); }} data-ai-chat-toggle title="ANCHON AI · Ctrl/Cmd+/" aria-label="Toggle ANCHON AI"><AnchonLogo size={19} /></button>
           <button type="button" onClick={() => setShortcutsOpen(true)} data-shortcuts-trigger title="Keyboard shortcuts · ?" aria-label="Keyboard shortcuts"><span className="workspace-help-mark">?</span></button>
         </div>
       </header>
@@ -924,6 +921,7 @@ function ParticipantEditor({
                       addCatalogNode(item, pendingInsertPosition ?? undefined);
                       setPendingInsertPosition(null);
                       setComponentLibraryOpen(false);
+                      setSelectedCatalogTypeKey(null);
                     }}
                   />)
                   {CATALOG.filter((item) => (componentSearch.trim() ? true : item.category === libraryActiveCategory) && (!componentSearch.trim() || `${item.label} ${item.category} ${item.typeKey} ${"keywords" in item ? item.keywords.join(" ") : ""}`.toLowerCase().includes(componentSearch.trim().toLowerCase()))).length === 0 && <div className="component-library-empty"><BookOpen size={22} /><strong>No components found</strong><span>Try another search term or category.</span></div>}
