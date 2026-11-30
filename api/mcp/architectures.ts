@@ -54,7 +54,7 @@ export default async function handler(req: Request, res: Response) {
   }
   if (!Array.isArray(body.nodes) || !Array.isArray(body.edges)) {
     return send(res, 400, { error: "Nodes and edges must be arrays." });
-  if (body.nodes.length < 3 || body.nodes.length > 24 || body.edges.length > 48) {
+  }
     return send(res, 400, { error: "Architectures require 3–24 nodes and no more than 48 connections." });
   }
 
@@ -81,7 +81,6 @@ export default async function handler(req: Request, res: Response) {
   if (authError || !userData.user) return send(res, 401, { error: "Your ANCHON session is invalid or expired." });
   const application = body.application as Record<string, unknown>;
   const projectId = randomUUID();
-  const application = body.application as Record<string, unknown>;\n  const projectId = randomUUID();
   const shareToken = randomBytes(32).toString("hex");
   const now = new Date().toISOString();
   const nodes = body.nodes.map((node: Record<string, unknown>, index: number) => {
