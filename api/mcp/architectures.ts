@@ -52,7 +52,7 @@ export default async function handler(req: Request, res: Response) {
   if (!safeText(body.title, 120) || !body.title.trim()) {
     return send(res, 400, { error: "Architecture title must be between 1 and 120 characters." });
   }
-  if (body.nodes.length < 3 || body.nodes.length > 24 || body.edges.length > 48) {
+  if (!Array.isArray(body.nodes) || !Array.isArray(body.edges)) {\n    return send(res, 400, { error: "Nodes and edges must be arrays." });\n  }\n  if (body.nodes.length < 3 || body.nodes.length > 24 || body.edges.length > 48) {
     return send(res, 400, { error: "Architectures require 3–24 nodes and no more than 48 connections." });
   }
 
@@ -78,7 +78,7 @@ export default async function handler(req: Request, res: Response) {
   const { data: userData, error: authError } = await supabase.auth.getUser(match[1]);
   if (authError || !userData.user) return send(res, 401, { error: "Your ANCHON session is invalid or expired." });
 
-  const projectId = randomUUID();
+  const application = body.application as Record<string, unknown>;\n  const projectId = randomUUID();
   const shareToken = randomBytes(32).toString("hex");
   const now = new Date().toISOString();
   const nodes = body.nodes.map((node: Record<string, unknown>, index: number) => {
@@ -107,7 +107,7 @@ export default async function handler(req: Request, res: Response) {
     id: projectId,
     owner_id: userData.user.id,
     application_name: body.title.trim(),
-    application_description: body.application.description,
+    application_description: application.description,
     nodes,
     edges,
     notes: typeof body.notes === "string" ? body.notes : "",
