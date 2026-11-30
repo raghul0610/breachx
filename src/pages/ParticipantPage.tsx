@@ -823,7 +823,7 @@ function ParticipantEditor({
   }, []);
 
   return (
-    <div className="app-shell workspace-simplified">
+    <div className="app-shell workspace-simplified" onMouseMove={(event) => { if (event.clientX <= 24) setNavigationSidebarOpen(true); }}>
       <AppSidebar activeItem="designer" isOpen={navigationSidebarOpen} onNavigate={(item) => { if (item === "settings") onOpenSettings(); else onBack(); }} onMouseLeave={(event) => { if (event.clientX > 24) setNavigationSidebarOpen(false); }} />
       <button type="button" className="ai-sidebar-hover-zone" data-ai-chat-toggle aria-label="Reveal ANCHON AI sidebar" title="Reveal ANCHON AI" onMouseEnter={() => setChatOpen(true)} onFocus={() => setChatOpen(true)} onClick={() => setChatOpen((open) => !open)} />
       <header className="topbar">
