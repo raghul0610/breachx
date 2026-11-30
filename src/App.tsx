@@ -5,6 +5,7 @@ import { ParticipantPage } from "./pages/ParticipantPage";
 import { ProjectDashboard } from "./components/ProjectDashboard";
 import { AuthGate } from "./components/AuthGate";
 import { AppSectionPage } from "./components/AppSectionPage";
+import { PublicSharePage } from "./pages/PublicSharePage";
 
 type AppMode = "home" | "projects" | "participant" | "settings";
 type WorkspaceSection = "canvas";
@@ -54,6 +55,9 @@ function AppContent() {
 
 
 export default function App() {
+  const sharePath = /^\\/share\\/([a-f0-9]{64})$/.exec(window.location.pathname);
+  if (sharePath) return <PublicSharePage token={sharePath[1]} />;
+
   const [authRequested, setAuthRequested] = useState(() => new URLSearchParams(window.location.search).has("share"));
   const [sessionChecked, setSessionChecked] = useState(false);
 
