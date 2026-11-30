@@ -212,8 +212,6 @@ function ParticipantEditor({
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
   const [selectedCatalogTypeKey, setSelectedCatalogTypeKey] = useState<string | null>(null);
   const [leftPanelOpen, setLeftPanelOpen] = useState(false);
-  const [rightPanelOpen, setRightPanelOpen] = useState(false);
-  const [requirementsInspectorOpen, setRequirementsInspectorOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [navigationSidebarOpen, setNavigationSidebarOpen] = useState(false);
   const [requestTraceStep, setRequestTraceStep] = useState(-1);
@@ -237,7 +235,6 @@ function ParticipantEditor({
   const [activeWorkspaceSection, setActiveWorkspaceSection] = useState<"canvas" | "requirements" | "learn" | "guide" | "share" | "settings">(initialSection);
   const [componentSort, setComponentSort] = useState<"default" | "name" | "category">("default");
   const [leftPanelWidth, setLeftPanelWidth] = useState(260);
-  const [rightPanelWidth, setRightPanelWidth] = useState(300);
   const [componentDockHeight, setComponentDockHeight] = useState(285);
   const handleTutorialStepChange = useCallback((step: { activate?: "brief" | "component-library" | "inspector" | "canvas" | "ai-chat" }) => {
     switch (step.activate) {
@@ -247,21 +244,21 @@ function ParticipantEditor({
       case "component-library":
         setChatOpen(false);
         setComponentLibraryOpen(true);
-        setRightPanelOpen(true);
+        
         break;
       case "inspector":
         setChatOpen(false);
         setComponentLibraryOpen(false);
-        setRightPanelOpen(true);
+        
         break;
       case "canvas":
         setChatOpen(false);
         setComponentLibraryOpen(false);
-        setRightPanelOpen(false);
+        
         break;
       case "ai-chat":
         setComponentLibraryOpen(false);
-        setRightPanelOpen(false);
+        
         setChatOpen(true);
         break;
       default:
@@ -269,7 +266,7 @@ function ParticipantEditor({
     }
   }, []);
 
-  const [resizeDrag, setResizeDrag] = useState<{ type: "left" | "right" | "dock"; start: number; initial: number } | null>(null);
+  const [resizeDrag, setResizeDrag] = useState<{ type: "left" | "dock"; start: number; initial: number } | null>(null);
   const [submitted, setSubmitted] = useState(saved?.status === "submitted");
   const [historyVersion, setHistoryVersion] = useState(0);
   const canvasRef = useRef<HTMLElement | null>(null);
@@ -283,7 +280,6 @@ function ParticipantEditor({
     if (!resizeDrag) return;
     const onPointerMove = (event: PointerEvent) => {
       if (resizeDrag.type === "left") setLeftPanelWidth(Math.max(210, Math.min(420, resizeDrag.initial + event.clientX - resizeDrag.start)));
-      if (resizeDrag.type === "right") setRightPanelWidth(Math.max(240, Math.min(440, resizeDrag.initial - (event.clientX - resizeDrag.start))));
       if (resizeDrag.type === "dock") setComponentDockHeight(Math.max(175, Math.min(window.innerHeight * 0.58, resizeDrag.initial + event.clientY - resizeDrag.start)));
     };
     const onPointerUp = () => setResizeDrag(null);
@@ -331,8 +327,8 @@ function ParticipantEditor({
     setSelectedId(focusNodeId);
     setSelectedEdgeId(null);
     setSelectedCatalogTypeKey(null);
-    setRequirementsInspectorOpen(false);
-    setRightPanelOpen(true);
+    
+    
     void fitView({ nodes: [{ id: focusNodeId }], padding: 0.62, duration: 650 });
   }, [requestTraceStep, requestTraceEdges, fitView]);
 
@@ -348,14 +344,14 @@ function ParticipantEditor({
     setSelectedFindingId(result.findings[0]?.id ?? null);
     setChatOpen(false);
     setComponentLibraryOpen(false);
-    setRequirementsInspectorOpen(false);
+    
     if (requestTraceEdges.length) {
-      setRightPanelOpen(true);
+      
       setRequestTraceStep(0);
       setSelectedId(requestTraceEdges[0].source);
       setSelectedEdgeId(null);
       setSelectedCatalogTypeKey(null);
-      setRightPanelOpen(true);
+      
       void fitView({ nodes: [{ id: requestTraceEdges[0].source }], padding: 0.62, duration: 650 });
     } else {
       setRequestTraceStep(-1);
@@ -441,8 +437,6 @@ function ParticipantEditor({
     setSelectedCatalogTypeKey(null);
     setHistoryVersion((version) => version + 1);
   }, [setNodes, setEdges, submitted]);
-  const [catalogNotes, setCatalogNotes] = useState("");
-  const [showFullExplanation, setShowFullExplanation] = useState(false);
   const [persisting, setPersisting] = useState(false);
 
   const nodeTypes = useMemo(() => ({ blueprintNode: BlueprintNode }), []);
@@ -505,10 +499,10 @@ function ParticipantEditor({
     setSelectedId(id);
     setSelectedEdgeId(null);
     setSelectedCatalogTypeKey(null);
-    setRightPanelOpen(true);
+    
     setPendingInsertPosition(null);
-    setCatalogNotes("");
-    setShowFullExplanation(false);
+    
+    
     logActivity("NODE_ADDED", { typeKey: item.typeKey });
   };
 
@@ -527,7 +521,7 @@ function ParticipantEditor({
           screenToFlowPosition({ x: event.clientX, y: event.clientY }),
         );
         setComponentLibraryOpen(false);
-        setRightPanelOpen(true);
+        
       }
     },
     [screenToFlowPosition, submitted],
@@ -725,7 +719,7 @@ function ParticipantEditor({
     setSelectedId(duplicates[0].id);
     setSelectedEdgeId(null);
     setSelectedCatalogTypeKey(null);
-    setRightPanelOpen(true);
+    
   }, [selectedId, pushHistory, setNodes, setEdges]);
 
   const removeSelected = useCallback(() => {
@@ -755,7 +749,7 @@ function ParticipantEditor({
         if (shortcutsOpen) { setShortcutsOpen(false); return; }
         if (chatOpen) { setChatOpen(false); return; }
         if (componentLibraryOpen) { setComponentLibraryOpen(false); return; }
-        if (rightPanelOpen) { setRightPanelOpen(false); setRequirementsInspectorOpen(false); }
+        
         if (!hasGraphSelection && !selectedCatalogTypeKey) return;
         setSelectedId(null);
         setSelectedEdgeId(null);
@@ -786,7 +780,7 @@ function ParticipantEditor({
         return;
       }
       if (modifier && event.key.toLowerCase() === "k") {
-        event.preventDefault(); setComponentLibraryOpen(true); setRightPanelOpen(false);
+        event.preventDefault(); setComponentLibraryOpen(true); 
         window.setTimeout(() => document.querySelector<HTMLInputElement>(".component-library-search input")?.focus(), 0); return;
       }
       if (modifier && event.key.toLowerCase() === "s") { event.preventDefault(); void save(submitted ? "submitted" : "draft"); return; }
@@ -797,7 +791,7 @@ function ParticipantEditor({
       if (!modifier && event.key.toLowerCase() === "l") {
         event.preventDefault(); pushHistory();
         setNodes((current) => layoutArchitecture(current, edgesRef.current).map((node) => ({ ...node, selected: false })));
-        setSelectedId(null); setSelectedEdgeId(null); setRightPanelOpen(false); void fitView({ padding: 0.2, duration: 400 }); return;
+        setSelectedId(null); setSelectedEdgeId(null);  void fitView({ padding: 0.2, duration: 400 }); return;
       }
       if (event.key === "?" || (event.shiftKey && event.key === "/")) { event.preventDefault(); setShortcutsOpen(true); return; }
       if ((event.key === "Delete" || event.key === "Backspace") && hasGraphSelection) {
@@ -807,7 +801,7 @@ function ParticipantEditor({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [hasGraphSelection, selectedCatalogTypeKey, submitted, undo, redo, removeSelected, duplicateSelected, fitView, pushHistory, setNodes, setEdges, save, runRequestTrace, shortcutsOpen, chatOpen, componentLibraryOpen, rightPanelOpen]);
+  }, [hasGraphSelection, selectedCatalogTypeKey, submitted, undo, redo, removeSelected, duplicateSelected, fitView, pushHistory, setNodes, setEdges, save, runRequestTrace, shortcutsOpen, chatOpen, componentLibraryOpen]);
 
 
   useEffect(() => {
@@ -818,8 +812,8 @@ function ParticipantEditor({
       if (!target.closest("#floating-ai-chat-panel, [data-ai-chat-toggle]")) setChatOpen(false);
       if (!target.closest("#component-library-popup, [data-component-library-trigger]")) setComponentLibraryOpen(false);
       if (!target.closest(".right-panel, [data-inspector-trigger]")) {
-        setRightPanelOpen(false);
-        setRequirementsInspectorOpen(false);
+        
+        
       }
       if (!target.closest(".workspace-shortcuts-dialog, [data-shortcuts-trigger]")) setShortcutsOpen(false);
     };
@@ -850,7 +844,7 @@ function ParticipantEditor({
         </div>
       </header>
 
-      <div className={`workspace workspace-section-${activeWorkspaceSection} ${leftPanelOpen ? "left-panel-open" : "left-panel-closed"} ${chatOpen ? "right-panel-open" : "right-panel-closed"}`} style={{ "--left-panel-width": leftPanelOpen ? `${leftPanelWidth}px` : "36px", "--right-panel-width": chatOpen ? `${rightPanelWidth}px` : "0px", "--left-resizer-width": leftPanelOpen ? "6px" : "0px", "--right-resizer-width": rightPanelOpen ? "6px" : "0px", "--dock-height": `${componentDockHeight}px` } as CSSProperties}>
+      <div className={`workspace workspace-section-${activeWorkspaceSection} ${leftPanelOpen ? "left-panel-open" : "left-panel-closed"} ${chatOpen ? "right-panel-open" : "right-panel-closed"}`} style={{ "--left-panel-width": leftPanelOpen ? `${leftPanelWidth}px` : "36px", "--right-panel-width": chatOpen ? "360px" : "0px", "--left-resizer-width": leftPanelOpen ? "6px" : "0px", "--right-resizer-width": "0px", "--dock-height": `${componentDockHeight}px` } as CSSProperties}>
         
           {activeWorkspaceSection !== "canvas" && <main className="workspace-page-content" aria-label={`${activeWorkspaceSection} workspace`}>
             <div className="workspace-nav-content">
@@ -910,8 +904,8 @@ function ParticipantEditor({
                       setSelectedCatalogTypeKey(item.typeKey);
                       setSelectedId(null);
                       setSelectedEdgeId(null);
-                      setCatalogNotes("");
-                      setShowFullExplanation(false);
+                      
+                      
                     }}
                     onDragStart={(event) => {
                       event.dataTransfer.setData("application/breachx-component", item.typeKey);
@@ -930,7 +924,7 @@ function ParticipantEditor({
             </div>
           </section></>}
 
-        <section className="canvas" ref={canvasRef} tabIndex={0} aria-label="Architecture canvas" data-tutorial="canvas" data-tutorial-connections="true" onDoubleClick={(event) => { if (!(event.target instanceof HTMLElement) || !event.target.closest(".react-flow__pane")) return; setPendingInsertPosition(screenToFlowPosition({ x: event.clientX, y: event.clientY })); setComponentSearch(""); setComponentLibraryOpen(true); setRightPanelOpen(false); }}>
+        <section className="canvas" ref={canvasRef} tabIndex={0} aria-label="Architecture canvas" data-tutorial="canvas" data-tutorial-connections="true" onDoubleClick={(event) => { if (!(event.target instanceof HTMLElement) || !event.target.closest(".react-flow__pane")) return; setPendingInsertPosition(screenToFlowPosition({ x: event.clientX, y: event.clientY })); setComponentSearch(""); setComponentLibraryOpen(true);  }}>
           <div className="canvas-toolbar workspace-canvas-toolbar">
             <div>
               <div className="section-kicker">
@@ -977,10 +971,10 @@ function ParticipantEditor({
             deleteKeyCode={null}
             onConnect={onConnect}
             onReconnect={onReconnect}
-            onNodeClick={(_, node) => { setRequirementsInspectorOpen(false); setSelectedId(node.id); setSelectedEdgeId(null); setSelectedCatalogTypeKey(null); setRightPanelOpen(true); setComponentLibraryOpen(false); canvasRef.current?.focus({ preventScroll: true }); }}
-            onNodeDoubleClick={(_, node) => { setSelectedId(node.id); setSelectedEdgeId(null); setSelectedCatalogTypeKey(null); setRightPanelOpen(true); setComponentLibraryOpen(false); canvasRef.current?.focus({ preventScroll: true }); window.setTimeout(() => document.querySelector<HTMLInputElement>(".right-panel input")?.focus(), 0); }}
-            onEdgeClick={(_, edge) => { setRequirementsInspectorOpen(false); setSelectedEdgeId(edge.id); setSelectedId(null); setSelectedCatalogTypeKey(null); setRightPanelOpen(false); setComponentLibraryOpen(false); canvasRef.current?.focus({ preventScroll: true }); }}
-            onPaneClick={() => { setRequirementsInspectorOpen(false); setSelectedId(null); setSelectedEdgeId(null); setSelectedCatalogTypeKey(null); setRightPanelOpen(false); }}
+            onNodeClick={(_, node) => {  setSelectedId(node.id); setSelectedEdgeId(null); setSelectedCatalogTypeKey(null);  setComponentLibraryOpen(false); canvasRef.current?.focus({ preventScroll: true }); }}
+            onNodeDoubleClick={(_, node) => { setSelectedId(node.id); setSelectedEdgeId(null); setSelectedCatalogTypeKey(null);  setComponentLibraryOpen(false); canvasRef.current?.focus({ preventScroll: true });  }}
+            onEdgeClick={(_, edge) => {  setSelectedEdgeId(edge.id); setSelectedId(null); setSelectedCatalogTypeKey(null);  setComponentLibraryOpen(false); canvasRef.current?.focus({ preventScroll: true }); }}
+            onPaneClick={() => {  setSelectedId(null); setSelectedEdgeId(null); setSelectedCatalogTypeKey(null);  }}
             onDragOver={(event) => {
               event.preventDefault();
               event.dataTransfer.dropEffect = "move";
@@ -1041,11 +1035,11 @@ function ParticipantEditor({
           knowledge={getComponentKnowledge(selectedCatalogItem)}
           onClose={() => setSelectedCatalogTypeKey(null)}
           onAdd={() => {
-            addCatalogNode(selectedCatalogItem, pendingInsertPosition ?? undefined, catalogNotes);
+            addCatalogNode(selectedCatalogItem, pendingInsertPosition ?? undefined);
             setPendingInsertPosition(null);
             setSelectedCatalogTypeKey(null);
             setComponentLibraryOpen(false);
-            setCatalogNotes("");
+            
           }}
         />
       )}
