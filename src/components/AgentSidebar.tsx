@@ -15,12 +15,9 @@ export function AgentSidebar({ open, onClose, children, onMouseLeave }: AgentSid
   return (
     <aside id="floating-ai-chat-panel" className="agent-sidebar anchon-app-sidebar" aria-label="ANCHON architecture assistant" onMouseLeave={onMouseLeave}>
       <header className="agent-sidebar-heading">
-        <div className="agent-sidebar-brand">
-          <span className="agent-sidebar-brand-mark"><AnchonLogo size={23} /></span>
-          <span className="agent-sidebar-brand-copy">
-            <strong>WANT A HAND?</strong>
-            <span>ANCHON DESIGN AGENT</span>
-          </span>
+        <div className="dashboard-brand agent-sidebar-brand">
+          <span className="dashboard-brand-mark"><AnchonLogo size={23} /></span>
+          <span><strong>ANCHON AI</strong><small>DESIGN AGENT</small></span>
         </div>
         <button type="button" className="agent-sidebar-close" onClick={onClose} aria-label="Close assistant"><X size={15} /></button>
       </header>
