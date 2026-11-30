@@ -913,7 +913,7 @@ function ParticipantEditor({
                       setComponentLibraryOpen(false);
                       setSelectedCatalogTypeKey(null);
                     }}
-                  />)
+                  />)}
                   {CATALOG.filter((item) => (componentSearch.trim() ? true : item.category === libraryActiveCategory) && (!componentSearch.trim() || `${item.label} ${item.category} ${item.typeKey} ${"keywords" in item ? item.keywords.join(" ") : ""}`.toLowerCase().includes(componentSearch.trim().toLowerCase()))).length === 0 && <div className="component-library-empty"><BookOpen size={22} /><strong>No components found</strong><span>Try another search term or category.</span></div>}
                 </div>
               </div>
