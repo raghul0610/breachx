@@ -20,17 +20,21 @@ import {
   type Edge,
   type Node,
 } from "@xyflow/react";
-import { ArrowLeft, FileText, Layers, Layers3, Save, Trash2, FileDown, BookOpen, PlusCircle, Play, Undo2, Redo2, Link2, PanelRightClose, PanelRightOpen, GripVertical, GripHorizontal, MessageSquare, X, AlertTriangle, CheckCircle2, ShieldAlert } from "lucide-react";
+import { ArrowLeft, FileText, Layers, Save, BookOpen, Undo2, Redo2, Link2, X, AlertTriangle, CheckCircle2, ShieldAlert } from "lucide-react";
 import { exportArchitecturePdf } from "../lib/exportArchitecturePdf";
 import { supabase } from "../lib/supabase";
 import { BlueprintNode, type BlueprintNodeData } from "../components/BlueprintNode";
-import { CategoryIcon, getCategoryVisual } from "../components/CategoryIcon";
+import { CategoryIcon } from "../components/CategoryIcon";
 import { CATALOG, type CatalogItem } from "../lib/catalog";
 import { getComponentKnowledge } from "../lib/componentKnowledge";
 import { readSubmission, writeSubmission, logActivity, type DesignSubmission } from "../lib/storage";
 import { deleteGraphSelection } from "../lib/graphEditing";
 import { InteractiveTutorial } from "../components/InteractiveTutorial";
 import { AnchonLogo } from "../components/AnchonLogo";
+import { AppSidebar } from "../components/AppSidebar";
+import { AgentSidebar } from "../components/AgentSidebar";
+import { ComponentLibraryCard } from "../components/ComponentLibraryCard";
+import { ComponentInfoPopup } from "../components/ComponentInfoPopup";
 import { ArchitectureAIChat } from "../components/ArchitectureAIChat";
 import { WorkspaceShare, WorkspaceSettings } from "../components/WorkspacePanels";
 import { evaluateSystemDesign, type EvaluationResult } from "../lib/evaluationEngine";
@@ -208,9 +212,11 @@ function ParticipantEditor({
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
   const [selectedCatalogTypeKey, setSelectedCatalogTypeKey] = useState<string | null>(null);
   const [leftPanelOpen, setLeftPanelOpen] = useState(false);
-  const [rightPanelOpen, setRightPanelOpen] = useState(false);
-  const [requirementsInspectorOpen, setRequirementsInspectorOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const [quickInsert, setQuickInsert] = useState<{ left: number; top: number; flowPosition: { x: number; y: number } } | null>(null);
+  const [quickInsertQuery, setQuickInsertQuery] = useState("");
+  const quickInsertInputRef = useRef<HTMLInputElement | null>(null);
+  const [navigationSidebarOpen, setNavigationSidebarOpen] = useState(false);
   const [requestTraceStep, setRequestTraceStep] = useState(-1);
   const [evaluationResult, setEvaluationResult] = useState<EvaluationResult | null>(null);
   const [evaluationFingerprint, setEvaluationFingerprint] = useState<string | null>(null);
@@ -231,10 +237,7 @@ function ParticipantEditor({
   const [libraryActiveCategory, setLibraryActiveCategory] = useState("AI / ML");
   const [activeWorkspaceSection, setActiveWorkspaceSection] = useState<"canvas" | "requirements" | "learn" | "guide" | "share" | "settings">(initialSection);
   const [componentSort, setComponentSort] = useState<"default" | "name" | "category">("default");
-  const [chatOffset, setChatOffset] = useState({ x: 0, y: 0 });
-  const chatDragRef = useRef<{ pointerX: number; pointerY: number; originX: number; originY: number; moved: boolean } | null>(null);
   const [leftPanelWidth, setLeftPanelWidth] = useState(260);
-  const [rightPanelWidth, setRightPanelWidth] = useState(300);
   const [componentDockHeight, setComponentDockHeight] = useState(285);
   const handleTutorialStepChange = useCallback((step: { activate?: "brief" | "component-library" | "inspector" | "canvas" | "ai-chat" }) => {
     switch (step.activate) {
@@ -244,21 +247,21 @@ function ParticipantEditor({
       case "component-library":
         setChatOpen(false);
         setComponentLibraryOpen(true);
-        setRightPanelOpen(true);
+        
         break;
       case "inspector":
         setChatOpen(false);
         setComponentLibraryOpen(false);
-        setRightPanelOpen(true);
+        
         break;
       case "canvas":
         setChatOpen(false);
         setComponentLibraryOpen(false);
-        setRightPanelOpen(false);
+        
         break;
       case "ai-chat":
         setComponentLibraryOpen(false);
-        setRightPanelOpen(false);
+        
         setChatOpen(true);
         break;
       default:
@@ -266,7 +269,7 @@ function ParticipantEditor({
     }
   }, []);
 
-  const [resizeDrag, setResizeDrag] = useState<{ type: "left" | "right" | "dock"; start: number; initial: number } | null>(null);
+  const [resizeDrag, setResizeDrag] = useState<{ type: "left" | "dock"; start: number; initial: number } | null>(null);
   const [submitted, setSubmitted] = useState(saved?.status === "submitted");
   const [historyVersion, setHistoryVersion] = useState(0);
   const canvasRef = useRef<HTMLElement | null>(null);
@@ -280,7 +283,6 @@ function ParticipantEditor({
     if (!resizeDrag) return;
     const onPointerMove = (event: PointerEvent) => {
       if (resizeDrag.type === "left") setLeftPanelWidth(Math.max(210, Math.min(420, resizeDrag.initial + event.clientX - resizeDrag.start)));
-      if (resizeDrag.type === "right") setRightPanelWidth(Math.max(240, Math.min(440, resizeDrag.initial - (event.clientX - resizeDrag.start))));
       if (resizeDrag.type === "dock") setComponentDockHeight(Math.max(175, Math.min(window.innerHeight * 0.58, resizeDrag.initial + event.clientY - resizeDrag.start)));
     };
     const onPointerUp = () => setResizeDrag(null);
@@ -328,8 +330,8 @@ function ParticipantEditor({
     setSelectedId(focusNodeId);
     setSelectedEdgeId(null);
     setSelectedCatalogTypeKey(null);
-    setRequirementsInspectorOpen(false);
-    setRightPanelOpen(true);
+    
+    
     void fitView({ nodes: [{ id: focusNodeId }], padding: 0.62, duration: 650 });
   }, [requestTraceStep, requestTraceEdges, fitView]);
 
@@ -345,14 +347,14 @@ function ParticipantEditor({
     setSelectedFindingId(result.findings[0]?.id ?? null);
     setChatOpen(false);
     setComponentLibraryOpen(false);
-    setRequirementsInspectorOpen(false);
+    
     if (requestTraceEdges.length) {
-      setRightPanelOpen(true);
+      
       setRequestTraceStep(0);
       setSelectedId(requestTraceEdges[0].source);
       setSelectedEdgeId(null);
       setSelectedCatalogTypeKey(null);
-      setRightPanelOpen(true);
+      
       void fitView({ nodes: [{ id: requestTraceEdges[0].source }], padding: 0.62, duration: 650 });
     } else {
       setRequestTraceStep(-1);
@@ -438,9 +440,8 @@ function ParticipantEditor({
     setSelectedCatalogTypeKey(null);
     setHistoryVersion((version) => version + 1);
   }, [setNodes, setEdges, submitted]);
-  const [catalogNotes, setCatalogNotes] = useState("");
-  const [showFullExplanation, setShowFullExplanation] = useState(false);
   const [persisting, setPersisting] = useState(false);
+  useEffect(() => { if (quickInsert) quickInsertInputRef.current?.focus(); }, [quickInsert]);
 
   const nodeTypes = useMemo(() => ({ blueprintNode: BlueprintNode }), []);
   const edgeTypes = useMemo(() => ({ curvedArchitectureEdge: CurvedArchitectureEdge }), []);
@@ -467,12 +468,8 @@ function ParticipantEditor({
     const highestSeverity = (["critical", "high", "medium", "low"] as const).find((severity) => nodeFindings.some((finding) => finding.severity === severity));
     return { ...node, data: { ...node.data, evaluationSeverity: highestSeverity, evaluationCount: nodeFindings.length }, className: [node.className, active ? "request-trace-node is-active" : "", complete ? "request-trace-node is-complete" : "", highestSeverity ? "has-evaluation-issue" : ""].filter(Boolean).join(" ") };
   }), [nodes, requestTraceEdges, requestTraceStep, activeEvaluationResult]);
-  useEffect(() => { if (!selectedId && !requirementsInspectorOpen) setRightPanelOpen(false); }, [selectedId, requirementsInspectorOpen]);
-  const selected = nodes.find((node) => node.id === selectedId);
-  const selectedEdge = edges.find((edge) => edge.id === selectedEdgeId);
   const hasGraphSelection = nodes.some((node) => node.selected) || edges.some((edge) => edge.selected) || Boolean(selectedId) || Boolean(selectedEdgeId);
   const selectedCatalogItem = CATALOG.find((item) => item.typeKey === selectedCatalogTypeKey);
-  const selectedKnowledge = selectedCatalogItem ? getComponentKnowledge(selectedCatalogItem) : null;
   const canSubmit =
     applicationName.trim().length > 0 &&
     applicationDescription.trim().length > 0 &&
@@ -506,10 +503,10 @@ function ParticipantEditor({
     setSelectedId(id);
     setSelectedEdgeId(null);
     setSelectedCatalogTypeKey(null);
-    setRightPanelOpen(true);
+    
     setPendingInsertPosition(null);
-    setCatalogNotes("");
-    setShowFullExplanation(false);
+    
+    
     logActivity("NODE_ADDED", { typeKey: item.typeKey });
   };
 
@@ -528,7 +525,7 @@ function ParticipantEditor({
           screenToFlowPosition({ x: event.clientX, y: event.clientY }),
         );
         setComponentLibraryOpen(false);
-        setRightPanelOpen(true);
+        
       }
     },
     [screenToFlowPosition, submitted],
@@ -726,7 +723,7 @@ function ParticipantEditor({
     setSelectedId(duplicates[0].id);
     setSelectedEdgeId(null);
     setSelectedCatalogTypeKey(null);
-    setRightPanelOpen(true);
+    
   }, [selectedId, pushHistory, setNodes, setEdges]);
 
   const removeSelected = useCallback(() => {
@@ -756,7 +753,7 @@ function ParticipantEditor({
         if (shortcutsOpen) { setShortcutsOpen(false); return; }
         if (chatOpen) { setChatOpen(false); return; }
         if (componentLibraryOpen) { setComponentLibraryOpen(false); return; }
-        if (rightPanelOpen) { setRightPanelOpen(false); setRequirementsInspectorOpen(false); }
+        
         if (!hasGraphSelection && !selectedCatalogTypeKey) return;
         setSelectedId(null);
         setSelectedEdgeId(null);
@@ -787,18 +784,18 @@ function ParticipantEditor({
         return;
       }
       if (modifier && event.key.toLowerCase() === "k") {
-        event.preventDefault(); setComponentLibraryOpen(true); setRightPanelOpen(false);
+        event.preventDefault(); setComponentLibraryOpen(true); 
         window.setTimeout(() => document.querySelector<HTMLInputElement>(".component-library-search input")?.focus(), 0); return;
       }
       if (modifier && event.key.toLowerCase() === "s") { event.preventDefault(); void save(submitted ? "submitted" : "draft"); return; }
-      if (modifier && event.key === "/") { event.preventDefault(); setChatOpen((open) => !open); return; }
+      if (modifier && event.key === "/") { event.preventDefault(); setComponentLibraryOpen(false); setChatOpen((open) => !open); return; }
       if (modifier && event.key === "Enter") { event.preventDefault(); runRequestTrace(); return; }
       if (modifier && event.key.toLowerCase() === "d" && hasGraphSelection) { event.preventDefault(); duplicateSelected(); return; }
       if (!modifier && event.key.toLowerCase() === "f") { event.preventDefault(); void fitView({ padding: 0.2, duration: 350 }); return; }
       if (!modifier && event.key.toLowerCase() === "l") {
         event.preventDefault(); pushHistory();
         setNodes((current) => layoutArchitecture(current, edgesRef.current).map((node) => ({ ...node, selected: false })));
-        setSelectedId(null); setSelectedEdgeId(null); setRightPanelOpen(false); void fitView({ padding: 0.2, duration: 400 }); return;
+        setSelectedId(null); setSelectedEdgeId(null);  void fitView({ padding: 0.2, duration: 400 }); return;
       }
       if (event.key === "?" || (event.shiftKey && event.key === "/")) { event.preventDefault(); setShortcutsOpen(true); return; }
       if ((event.key === "Delete" || event.key === "Backspace") && hasGraphSelection) {
@@ -808,10 +805,27 @@ function ParticipantEditor({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [hasGraphSelection, selectedCatalogTypeKey, submitted, undo, redo, removeSelected, duplicateSelected, fitView, pushHistory, setNodes, setEdges, save, runRequestTrace, shortcutsOpen, chatOpen, componentLibraryOpen, rightPanelOpen]);
+  }, [hasGraphSelection, selectedCatalogTypeKey, submitted, undo, redo, removeSelected, duplicateSelected, fitView, pushHistory, setNodes, setEdges, save, runRequestTrace, shortcutsOpen, chatOpen, componentLibraryOpen]);
+
+
+  useEffect(() => {
+    const closeInactiveOverlays = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+
+      if (!target.closest("#floating-ai-chat-panel, [data-ai-chat-toggle]")) setChatOpen(false);
+      if (!target.closest("#component-library-popup, [data-component-library-trigger]")) setComponentLibraryOpen(false);
+      if (!target.closest(".workspace-shortcuts-dialog, [data-shortcuts-trigger]")) setShortcutsOpen(false);
+    };
+
+    document.addEventListener("pointerdown", closeInactiveOverlays);
+    return () => document.removeEventListener("pointerdown", closeInactiveOverlays);
+  }, []);
 
   return (
-    <div className="app-shell workspace-simplified">
+    <div className="app-shell workspace-simplified" onMouseMove={(event) => { if (event.clientX <= 24) setNavigationSidebarOpen(true); }}>
+      <AppSidebar activeItem="designer" isOpen={navigationSidebarOpen} onNavigate={(item) => { if (item === "settings") onOpenSettings(); else onBack(); }} onMouseLeave={(event) => { if (event.clientX > 24) setNavigationSidebarOpen(false); }} />
+      <button type="button" className="ai-sidebar-hover-zone" data-ai-chat-toggle aria-label="Reveal ANCHON AI sidebar" title="Reveal ANCHON AI" onMouseEnter={() => setChatOpen(true)} onFocus={() => setChatOpen(true)} onClick={() => setChatOpen((open) => !open)} />
       <header className="topbar">
         <button className="nav-btn" onClick={onBack}>
           <ArrowLeft size={14} /> HOME
@@ -821,17 +835,16 @@ function ParticipantEditor({
           <span className="topbar-sub"> // SYSTEM DESIGN EVALUATOR</span>
         </div>
         <div className="topbar-right workspace-quick-actions">
-          <button type="button" className={"topbar-library-button " + (componentLibraryOpen ? "is-active" : "")} onClick={() => { setComponentLibraryOpen((open) => !open); setRightPanelOpen(false); }} aria-expanded={componentLibraryOpen} aria-controls="component-library-popup" data-tutorial="component-library-trigger"><Layers size={15} /><span>Components</span><kbd>⌘K</kbd></button>
+          <button type="button" className={"topbar-library-button " + (componentLibraryOpen ? "is-active" : "")} onClick={() => { setComponentLibraryOpen((open) => !open); setChatOpen(false); setQuickInsert(null); }} data-component-library-trigger aria-expanded={componentLibraryOpen} aria-controls="component-library-popup" data-tutorial="component-library-trigger"><span>Components</span><kbd>⌘K</kbd></button>
           <button type="button" onClick={undo} disabled={pastRef.current.length === 0} title="Undo · Ctrl/Cmd+Z" aria-label="Undo"><Undo2 size={15} /></button>
           <button type="button" onClick={redo} disabled={futureRef.current.length === 0} title="Redo · Ctrl/Cmd+Shift+Z" aria-label="Redo"><Redo2 size={15} /></button>
           <button type="button" onClick={() => save(submitted ? "submitted" : "draft")} disabled={persisting} title="Save · Ctrl/Cmd+S" aria-label="Save"><Save size={15} /></button>
           <button type="button" onClick={runRequestTrace} disabled={!nodes.length} title="Trace flow · Ctrl/Cmd+Enter" aria-label="Trace flow"><Link2 size={15} /></button>
-          <button type="button" onClick={() => setChatOpen((open) => !open)} title="ANCHON AI · Ctrl/Cmd+/" aria-label="Toggle ANCHON AI"><AnchonLogo size={19} /></button>
-          <button type="button" onClick={() => setShortcutsOpen(true)} title="Keyboard shortcuts · ?" aria-label="Keyboard shortcuts"><span className="workspace-help-mark">?</span></button>
+          <button type="button" onClick={() => setShortcutsOpen(true)} data-shortcuts-trigger title="Keyboard shortcuts · ?" aria-label="Keyboard shortcuts"><span className="workspace-help-mark">?</span></button>
         </div>
       </header>
 
-      <div className={`workspace workspace-section-${activeWorkspaceSection} ${leftPanelOpen ? "left-panel-open" : "left-panel-closed"} ${rightPanelOpen ? "right-panel-open" : "right-panel-closed"}`} style={{ "--left-panel-width": leftPanelOpen ? `${leftPanelWidth}px` : "36px", "--right-panel-width": rightPanelOpen ? `${rightPanelWidth}px` : "36px", "--left-resizer-width": leftPanelOpen ? "6px" : "0px", "--right-resizer-width": rightPanelOpen ? "6px" : "0px", "--dock-height": `${componentDockHeight}px` } as CSSProperties}>
+      <div className={`workspace workspace-section-${activeWorkspaceSection} ${leftPanelOpen ? "left-panel-open" : "left-panel-closed"} ${chatOpen ? "right-panel-open" : "right-panel-closed"}`} style={{ "--left-panel-width": leftPanelOpen ? `${leftPanelWidth}px` : "36px", "--right-panel-width": chatOpen ? "360px" : "0px", "--left-resizer-width": leftPanelOpen ? "6px" : "0px", "--right-resizer-width": "0px", "--dock-height": `${componentDockHeight}px` } as CSSProperties}>
         
           {activeWorkspaceSection !== "canvas" && <main className="workspace-page-content" aria-label={`${activeWorkspaceSection} workspace`}>
             <div className="workspace-nav-content">
@@ -883,16 +896,42 @@ function ParticipantEditor({
               <div className="component-library-results">
                 <div className="component-library-results-heading"><div><span className="section-kicker">{componentSearch.trim() ? "SEARCH RESULTS" : "COMPONENT CATEGORY"}</span><h3>{componentSearch.trim() ? "Matching components" : libraryActiveCategory}</h3><p>{componentSearch.trim() ? "Results across every category" : "Drag a component onto the canvas, or select it to inspect before adding."}</p></div><span className="component-results-count">{CATALOG.filter((item) => (componentSearch.trim() ? true : item.category === libraryActiveCategory) && (!componentSearch.trim() || `${item.label} ${item.category} ${item.typeKey} ${"keywords" in item ? item.keywords.join(" ") : ""}`.toLowerCase().includes(componentSearch.trim().toLowerCase()))).length} ITEMS</span></div>
                 <div className="component-library-node-grid">
-                  {CATALOG.filter((item) => (componentSearch.trim() ? true : item.category === libraryActiveCategory) && (!componentSearch.trim() || `${item.label} ${item.category} ${item.typeKey} ${"keywords" in item ? item.keywords.join(" ") : ""}`.toLowerCase().includes(componentSearch.trim().toLowerCase()))).sort((a, b) => componentSort === "name" ? a.label.localeCompare(b.label) : 0).map((item) => <button key={item.typeKey} className={`catalog-item catalog-item--${getCategoryVisual(item.category).tone} component-dock-item ${selectedCatalogTypeKey === item.typeKey ? "catalog-item-active" : ""}`} draggable onDragStart={(event) => { event.dataTransfer.setData("application/breachx-component", item.typeKey); event.dataTransfer.effectAllowed = "move"; }} onClick={() => { setSelectedCatalogTypeKey(item.typeKey); setSelectedId(null); setSelectedEdgeId(null); setRightPanelOpen(true); setNodes((current) => current.map((node) => ({ ...node, selected: false }))); setEdges((current) => current.map((edge) => ({ ...edge, selected: false }))); setCatalogNotes(""); setShowFullExplanation(false); }} onDoubleClick={() => { addCatalogNode(item, pendingInsertPosition ?? undefined); setPendingInsertPosition(null); setComponentLibraryOpen(false); setRightPanelOpen(true); }} aria-pressed={selectedCatalogTypeKey === item.typeKey} title={`${item.label} · ${item.category}`}>
-                    <span className="catalog-item-title"><span className="catalog-item-icon"><CategoryIcon category={item.category} size={15} /></span><span>{item.label}</span></span><small>{item.category}</small>
-                  </button>)}
+                  {CATALOG.filter((item) => (componentSearch.trim() ? true : item.category === libraryActiveCategory) && (!componentSearch.trim() || `${item.label} ${item.category} ${item.typeKey} ${"keywords" in item ? item.keywords.join(" ") : ""}`.toLowerCase().includes(componentSearch.trim().toLowerCase()))).sort((a, b) => componentSort === "name" ? a.label.localeCompare(b.label) : 0).map((item) => <ComponentLibraryCard
+                    key={item.typeKey}
+                    item={item}
+                    isSelected={selectedCatalogTypeKey === item.typeKey}
+                    onSelect={() => {
+                      setSelectedCatalogTypeKey(item.typeKey);
+                      setSelectedId(null);
+                      setSelectedEdgeId(null);
+                      
+                      
+                    }}
+                    onDragStart={(event) => {
+                      event.dataTransfer.setData("application/breachx-component", item.typeKey);
+                      event.dataTransfer.effectAllowed = "move";
+                    }}
+                    onDoubleClick={() => {
+                      addCatalogNode(item, pendingInsertPosition ?? undefined);
+                      setPendingInsertPosition(null);
+                      setComponentLibraryOpen(false);
+                      setSelectedCatalogTypeKey(null);
+                    }}
+                  />)}
                   {CATALOG.filter((item) => (componentSearch.trim() ? true : item.category === libraryActiveCategory) && (!componentSearch.trim() || `${item.label} ${item.category} ${item.typeKey} ${"keywords" in item ? item.keywords.join(" ") : ""}`.toLowerCase().includes(componentSearch.trim().toLowerCase()))).length === 0 && <div className="component-library-empty"><BookOpen size={22} /><strong>No components found</strong><span>Try another search term or category.</span></div>}
                 </div>
               </div>
             </div>
           </section></>}
 
-        <section className="canvas" ref={canvasRef} tabIndex={0} aria-label="Architecture canvas" data-tutorial="canvas" data-tutorial-connections="true" onDoubleClick={(event) => { if (!(event.target instanceof HTMLElement) || !event.target.closest(".react-flow__pane")) return; setPendingInsertPosition(screenToFlowPosition({ x: event.clientX, y: event.clientY })); setComponentSearch(""); setComponentLibraryOpen(true); setRightPanelOpen(false); }}>
+        <section className="canvas" ref={canvasRef} tabIndex={0} aria-label="Architecture canvas" data-tutorial="canvas" data-tutorial-connections="true">
+          {quickInsert && <div className="canvas-quick-insert" style={{ left: quickInsert.left, top: quickInsert.top }} onPointerDown={(event) => event.stopPropagation()}>
+            <input ref={quickInsertInputRef} value={quickInsertQuery} onChange={(event) => setQuickInsertQuery(event.target.value)} onKeyDown={(event) => { if (event.key === "Escape") { event.stopPropagation(); setQuickInsert(null); } }} placeholder="Type a component name…" aria-label="Find a component to add" />
+            <div className="canvas-quick-insert-results" role="listbox" aria-label="Matching components">
+              {CATALOG.filter((item) => { const query = quickInsertQuery.trim().toLowerCase(); return query && `${item.label} ${item.category} ${item.typeKey} ${"keywords" in item ? item.keywords.join(" ") : ""}`.toLowerCase().includes(query); }).slice(0, 7).map((item) => <button type="button" role="option" aria-selected="false" key={item.typeKey} onClick={() => { addCatalogNode(item, quickInsert.flowPosition); setQuickInsert(null); setQuickInsertQuery(""); }}><span>{item.label}</span><small>{item.category}</small></button>)}
+              {quickInsertQuery.trim() && CATALOG.every((item) => !`${item.label} ${item.category} ${item.typeKey} ${"keywords" in item ? item.keywords.join(" ") : ""}`.toLowerCase().includes(quickInsertQuery.trim().toLowerCase())) && <p>No matching components</p>}
+            </div>
+          </div>}
           <div className="canvas-toolbar workspace-canvas-toolbar">
             <div>
               <div className="section-kicker">
@@ -939,10 +978,10 @@ function ParticipantEditor({
             deleteKeyCode={null}
             onConnect={onConnect}
             onReconnect={onReconnect}
-            onNodeClick={(_, node) => { setRequirementsInspectorOpen(false); setSelectedId(node.id); setSelectedEdgeId(null); setSelectedCatalogTypeKey(null); setRightPanelOpen(true); setComponentLibraryOpen(false); canvasRef.current?.focus({ preventScroll: true }); }}
-            onNodeDoubleClick={(_, node) => { setSelectedId(node.id); setSelectedEdgeId(null); setSelectedCatalogTypeKey(null); setRightPanelOpen(true); setComponentLibraryOpen(false); canvasRef.current?.focus({ preventScroll: true }); window.setTimeout(() => document.querySelector<HTMLInputElement>(".right-panel input")?.focus(), 0); }}
-            onEdgeClick={(_, edge) => { setRequirementsInspectorOpen(false); setSelectedEdgeId(edge.id); setSelectedId(null); setSelectedCatalogTypeKey(null); setRightPanelOpen(false); setComponentLibraryOpen(false); canvasRef.current?.focus({ preventScroll: true }); }}
-            onPaneClick={() => { setRequirementsInspectorOpen(false); setSelectedId(null); setSelectedEdgeId(null); setSelectedCatalogTypeKey(null); setRightPanelOpen(false); }}
+            onNodeClick={(_, node) => { setQuickInsert(null); setSelectedId(node.id); setSelectedEdgeId(null); setSelectedCatalogTypeKey(null);  setComponentLibraryOpen(false); canvasRef.current?.focus({ preventScroll: true }); }}
+            onNodeDoubleClick={(_, node) => { setSelectedId(node.id); setSelectedEdgeId(null); setSelectedCatalogTypeKey(null);  setComponentLibraryOpen(false); canvasRef.current?.focus({ preventScroll: true });  }}
+            onEdgeClick={(_, edge) => { setQuickInsert(null); setSelectedEdgeId(edge.id); setSelectedId(null); setSelectedCatalogTypeKey(null);  setComponentLibraryOpen(false); canvasRef.current?.focus({ preventScroll: true }); }}
+            onPaneClick={(event) => { setSelectedId(null); setSelectedEdgeId(null); setSelectedCatalogTypeKey(null); const bounds = canvasRef.current?.getBoundingClientRect(); if (!bounds) return; setQuickInsert({ left: Math.max(12, Math.min(event.clientX - bounds.left, bounds.width - 330)), top: Math.max(58, Math.min(event.clientY - bounds.top, bounds.height - 190)), flowPosition: screenToFlowPosition({ x: event.clientX, y: event.clientY }) }); setQuickInsertQuery(""); setComponentLibraryOpen(false); }}
             onDragOver={(event) => {
               event.preventDefault();
               event.dataTransfer.dropEffect = "move";
@@ -971,147 +1010,8 @@ function ParticipantEditor({
 
         </div>
 
-        <div className={`panel-resizer panel-resizer-vertical panel-resizer-right ${rightPanelOpen ? "" : "is-hidden"}`} role="separator" aria-label="Resize inspector sidebar" aria-orientation="vertical" title="Drag to resize inspector" onPointerDown={(event) => { event.preventDefault(); setResizeDrag({ type: "right", start: event.clientX, initial: rightPanelWidth }); }}><GripVertical size={14} /></div>
-        {rightPanelOpen ? <aside className="sidebar right-panel" data-tutorial="inspector">
-          <div className="panel-heading-row"><div className="section-kicker">INSPECTOR</div><button className="panel-toggle-button" type="button" onClick={() => { setRightPanelOpen(false); setRequirementsInspectorOpen(false); }} aria-label="Collapse inspector sidebar" title="Collapse sidebar"><PanelRightClose size={15} /></button></div>
-
-          {selectedCatalogItem && selectedKnowledge ? (
-            <div className="catalog-inspector">
-              <div className="catalog-inspector-title">
-                <div className={`catalog-component-icon catalog-component-icon--${getCategoryVisual(selectedCatalogItem.category).tone}`}><CategoryIcon category={selectedCatalogItem.category} size={18} /></div>
-                <div>
-                  <div className="section-kicker">{selectedCatalogItem.category}</div>
-                  <h3>{selectedCatalogItem.label}</h3>
-                </div>
-              </div>
-              <p className="catalog-summary">{selectedKnowledge.summary}</p>
-              <div className="catalog-detail-block">
-                <strong>WHAT IT IS</strong>
-                <p>{selectedKnowledge.whatItIs}</p>
-              </div>
-              <div className="catalog-detail-block">
-                <strong>WHEN TO USE IT</strong>
-                <p>{selectedKnowledge.whenToUse}</p>
-              </div>
-              {showFullExplanation ? (
-                <>
-                  <div className="catalog-detail-block">
-                    <strong>HOW IT FITS IN</strong>
-                    <p>{selectedKnowledge.howItFits}</p>
-                  </div>
-                  <div className="catalog-detail-block">
-                    <strong>TRADE-OFFS</strong>
-                    <p>{selectedKnowledge.tradeoffs}</p>
-                  </div>
-                  <div className="catalog-detail-block">
-                    <strong>EXAMPLE</strong>
-                    <p>{selectedKnowledge.example}</p>
-                  </div>
-                </>
-              ) : null}
-              <button className="catalog-learn-btn" onClick={() => setShowFullExplanation(value => !value)}>
-                <BookOpen size={13} /> {showFullExplanation ? "SHOW LESS" : "LEARN MORE"}
-              </button>
-              <div className="field">
-                <label>YOUR NOTES (OPTIONAL)</label>
-                <textarea
-                  rows={3}
-                  value={catalogNotes}
-                  onChange={(event) => setCatalogNotes(event.target.value)}
-                  placeholder="Why are you adding this component? Add a reminder or design decision."
-                  
-                />
-              </div>
-              <button type="button" className="catalog-add-project" onClick={() => { addCatalogNode(selectedCatalogItem, pendingInsertPosition ?? undefined, catalogNotes); setPendingInsertPosition(null); setComponentLibraryOpen(false); setRightPanelOpen(false); setSelectedCatalogTypeKey(null); }}><PlusCircle size={15} /> Add to project</button><p className="catalog-hint">You can also drag this component directly onto the canvas.</p>
-            </div>
-          ) : selected ? (
-            <>
-              <div className="catalog-inspector-title">
-                <div className={`catalog-component-icon catalog-component-icon--${getCategoryVisual(String(selected.data.category)).tone}`}><CategoryIcon category={String(selected.data.category)} size={18} /></div>
-                <div>
-                  <div className="section-kicker">{selected.data.category}</div>
-                  <h3>Canvas component</h3>
-                </div>
-              </div>
-              <div className="field">
-                <label>COMPONENT LABEL</label>
-                <input
-                  value={selected.data.label}
-                  
-                  onChange={(event) => updateSelected("label", event.target.value)}
-                />
-              </div>
-              <div className="field">
-                <label>COMPONENT DETAILS / RATIONALE</label>
-                <textarea
-                  rows={5}
-                  value={selected.data.notes ?? ""}
-                  
-                  onChange={(event) => updateSelected("notes", event.target.value)}
-                  placeholder="Explain why this component exists."
-                />
-              </div>
-              <button className="danger-btn"  onClick={removeSelected}>
-                <Trash2 size={13} /> DELETE COMPONENT
-              </button>
-            </>
-          ) : selectedEdge ? (
-            <div className="catalog-inspector">
-              <div className="catalog-inspector-title"><div className="catalog-component-icon"><Link2 size={18} /></div><div><div className="section-kicker">CONNECTION</div><h3>Directed connection</h3></div></div>
-              <p className="catalog-summary">This connection carries flow from <strong>{nodes.find((node) => node.id === selectedEdge.source)?.data.label ?? selectedEdge.source}</strong> to <strong>{nodes.find((node) => node.id === selectedEdge.target)?.data.label ?? selectedEdge.target}</strong>.</p>
-              <button className="danger-btn"  onClick={removeSelected}><Trash2 size={13} /> DELETE CONNECTION</button>
-            </div>
-          ) : requirementsInspectorOpen ? (
-            <div className="requirements-inspector">
-              <div className="section-kicker">ARCHITECTURE ANALYSIS</div>
-              <h3>Requirements this design addresses</h3>
-              {inferringRequirements && <p className="catalog-hint">Analyzing current components and connections…</p>}
-              {requirementsError && <p role="alert" className="requirements-save-error">{requirementsError}</p>}
-              {!inferredRequirements && !inferringRequirements && <p className="catalog-hint">Run Infer Requirements to identify the functional capabilities and non-functional qualities represented by the current architecture.</p>}
-              {inferredRequirements && <>
-                <p className="catalog-summary">{inferredRequirements.summary}</p>
-                <section className="requirements-inspector-group"><h4>FUNCTIONAL REQUIREMENTS</h4>
-                  {inferredRequirements.functionalRequirements.length ? <ol>{inferredRequirements.functionalRequirements.map((item,index)=><li key={index}>{item}</li>)}</ol> : <p>No functional requirements could be inferred.</p>}
-                </section>
-                <section className="requirements-inspector-group"><h4>NON-FUNCTIONAL REQUIREMENTS</h4>
-                  {inferredRequirements.nonFunctionalRequirements.length ? <ol>{inferredRequirements.nonFunctionalRequirements.map((item,index)=><li key={index}>{item}</li>)}</ol> : <p>No non-functional requirements could be inferred.</p>}
-                </section>
-                {inferredRequirements.assumptions.length>0 && <details className="requirements-inspector-assumptions"><summary>Assumptions and unknowns</summary><ul>{inferredRequirements.assumptions.map((item,index)=><li key={index}>{item}</li>)}</ul></details>}
-                <p className="catalog-hint">Inferred from the current architecture; validate against the actual product brief.</p>
-              </>}
-            </div>
-          ) : (
-            <div className="empty-inspector">
-              <BookOpen size={18} />
-              <p>Select a component from the palette to learn about it, or select a canvas component to edit it.</p>
-              <p className="catalog-hint">Double-click a component in the library to add it, or drag it onto the canvas.</p>
-            </div>
-          )}
-
-          {requestTraceStep >= 0 && selected && <section className="request-trace-inspector" aria-live="polite">
-            <div className="section-kicker">LIVE REQUEST TRACE</div>
-            <strong>{requestTraceStep >= requestTraceEdges.length ? "REQUEST FLOW COMPLETE" : "NODE " + (requestTraceStep + 1) + " · " + selected.data.label}</strong>
-            <p>{selected.data.notes?.trim() || "This component participates in the request path. Inspect its connections and component details to understand its responsibility."}</p>
-            <span>{requestTraceStep >= requestTraceEdges.length ? "All reachable connections have been traversed." : "Following the connected request path. The canvas will focus each node in sequence."}</span>
-            <button type="button" onClick={() => setRequestTraceStep(-1)}>END TRACE</button>
-          </section>}
-          <div className="editor-history-status" aria-live="polite" data-tutorial="connections">{pastRef.current.length} undo step{pastRef.current.length === 1 ? "" : "s"} available · {futureRef.current.length} redo step{futureRef.current.length === 1 ? "" : "s"} </div>
-
-          <div className="submission-rule">
-            {submitted
-              ? "Blueprint saved. Continue editing or export your design as a PDF."
-              : canSubmit
-                ? "Blueprint is ready to save."
-                : "Add an application description, 3 components and 2 connections to save."}
-          </div>
-        </aside> : null}
-      </div>
-      {activeWorkspaceSection === "canvas" && !chatOpen && <button type="button" className="floating-ai-chat-trigger" style={{ left: `calc(50% + ${chatOffset.x}px)`, bottom: `calc(18vh - ${chatOffset.y}px)` }} onPointerDown={(event) => { chatDragRef.current = { pointerX: event.clientX, pointerY: event.clientY, originX: chatOffset.x, originY: chatOffset.y, moved: false }; event.currentTarget.setPointerCapture(event.pointerId); }} onPointerMove={(event) => { const drag = chatDragRef.current; if (!drag) return; const dx = event.clientX - drag.pointerX, dy = event.clientY - drag.pointerY; if (Math.abs(dx) + Math.abs(dy) > 5) drag.moved = true; if (drag.moved) { const maxX = Math.max(0, window.innerWidth / 2 - 36); const baseBottom = window.innerHeight * 0.18; const minY = baseBottom - (window.innerHeight - 36); const maxY = baseBottom - 18; setChatOffset({ x: Math.max(-maxX, Math.min(maxX, drag.originX + dx)), y: Math.max(minY, Math.min(maxY, drag.originY + dy)) }); } }} onPointerUp={() => { const moved = chatDragRef.current?.moved ?? false; chatDragRef.current = null; if (!moved) setChatOpen(true); }} onPointerCancel={() => { chatDragRef.current = null; }} aria-expanded={chatOpen} aria-controls="floating-ai-chat-panel" aria-label="Open ANCHON assistant" title="Drag to move · Click to open">
-        <span className="anchon-bubble-mark" aria-hidden="true"><AnchonLogo size={42} /></span>
-      </button>}
-      {activeWorkspaceSection === "canvas" && <div id="floating-ai-chat-panel" className={`floating-ai-chat-panel ${chatOpen ? "is-open" : ""}`} style={{ "--chat-offset-x": `${chatOffset.x}px`, "--chat-offset-y": `${chatOffset.y}px` } as CSSProperties} aria-hidden={!chatOpen}>
-        <div className="floating-ai-chat-panel-heading"><strong>ANCHON AI</strong><button type="button" className="anchon-chat-close" onClick={() => setChatOpen(false)} aria-label="Close ANCHON assistant"><X size={16} /></button></div>
-                  <ArchitectureAIChat
+        <AgentSidebar open={chatOpen} onClose={() => setChatOpen(false)} onMouseLeave={() => setChatOpen(false)}>
+          <ArchitectureAIChat
             name={applicationName}
             requirements={applicationDescription}
             nodes={nodes}
@@ -1134,7 +1034,22 @@ function ParticipantEditor({
               logActivity("AI_ARCHITECTURE_UPDATED", { components: nextNodes.length, connections: nextEdges.length });
             }}
           />
-      </div>}
+        </AgentSidebar>
+      </div>
+      {activeWorkspaceSection === "canvas" && selectedCatalogItem && (
+        <ComponentInfoPopup
+          item={selectedCatalogItem}
+          knowledge={getComponentKnowledge(selectedCatalogItem)}
+          onClose={() => setSelectedCatalogTypeKey(null)}
+          onAdd={() => {
+            addCatalogNode(selectedCatalogItem, pendingInsertPosition ?? undefined);
+            setPendingInsertPosition(null);
+            setSelectedCatalogTypeKey(null);
+            setComponentLibraryOpen(false);
+            
+          }}
+        />
+      )}
       {shortcutsOpen && <div className="workspace-shortcuts-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShortcutsOpen(false); }}>
         <section className="workspace-shortcuts-dialog" role="dialog" aria-modal="true" aria-labelledby="workspace-shortcuts-title">
           <div className="workspace-shortcuts-heading"><div><span className="section-kicker">EDITOR REFERENCE</span><h2 id="workspace-shortcuts-title">Keyboard shortcuts</h2></div><button type="button" onClick={() => setShortcutsOpen(false)} aria-label="Close shortcuts"><X size={16}/></button></div>

@@ -6,8 +6,8 @@ import { ProjectDashboard } from "./components/ProjectDashboard";
 import { AuthGate } from "./components/AuthGate";
 import { AppSectionPage } from "./components/AppSectionPage";
 
-type AppMode = "home" | "projects" | "participant" | "learn" | "guide" | "settings";
-type WorkspaceSection = "canvas" | "learn" | "guide" | "settings";
+type AppMode = "home" | "projects" | "participant" | "settings";
+type WorkspaceSection = "canvas";
 
 function AppContent() {
   const [mode, setMode] = useState<AppMode>("projects");
@@ -28,7 +28,7 @@ function AppContent() {
     );
   }
 
-  if (mode === "learn" || mode === "guide" || mode === "settings") {
+  if (mode === "settings") {
     return <AppSectionPage section={mode} onNavigate={(section) => setMode(section)} />;
   }
 

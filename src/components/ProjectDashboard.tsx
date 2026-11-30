@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { ArrowLeft, BookOpen, FolderPlus, Github, Layers3, MoreVertical, Pencil, Play, Plus, Settings, Share2, Workflow, Trash2 } from "lucide-react";
+import { ArrowLeft, FolderPlus, MoreVertical, Pencil, Play, Plus, Share2, Workflow, Trash2 } from "lucide-react";
 import {
   createProject,
   deleteProject,
@@ -13,10 +13,9 @@ import { createProjectShare, deleteOwnedProject } from "../lib/projectsRepositor
 import "./ProjectDashboard.css";
 import { InteractiveTutorial } from "./InteractiveTutorial";
 import GhostFibers from "./GhostFibers";
-import { AnchonLogo } from "./AnchonLogo";
-import { EdgeRevealSidebar } from "./EdgeRevealSidebar";
+import { AppSidebar } from "./AppSidebar";
 
-export function ProjectDashboard({ onBack, onOpenProject, onOpenWorkspaceSection }: { onBack: () => void; onOpenProject: (projectId: string) => void; onOpenWorkspaceSection: (section: "learn" | "guide" | "settings") => void }) {
+export function ProjectDashboard({ onBack, onOpenProject, onOpenWorkspaceSection }: { onBack: () => void; onOpenProject: (projectId: string) => void; onOpenWorkspaceSection: (section: "settings") => void }) {
   const [projects, setProjects] = useState<ArchitectureProject[]>([]);
   const [dashboardSidebarOpen, setDashboardSidebarOpen] = useState(false);
   const [error, setError] = useState("");
@@ -74,7 +73,7 @@ export function ProjectDashboard({ onBack, onOpenProject, onOpenWorkspaceSection
     }
   };
 
-  const openWorkspaceSection = (section: "learn" | "guide" | "settings") => onOpenWorkspaceSection(section);
+  const openWorkspaceSection = (section: "settings") => onOpenWorkspaceSection(section);
   useEffect(() => { if (!contextMenu) return; const close = () => setContextMenu(null); const keydown = (event: KeyboardEvent) => { if (event.key === "Escape") close(); }; window.addEventListener("pointerdown", close); window.addEventListener("resize", close); window.addEventListener("scroll", close, true); window.addEventListener("keydown", keydown); return () => { window.removeEventListener("pointerdown", close); window.removeEventListener("resize", close); window.removeEventListener("scroll", close, true); window.removeEventListener("keydown", keydown); }; }, [contextMenu]);
 
   const rename = (project: ArchitectureProject) => {
@@ -147,18 +146,7 @@ export function ProjectDashboard({ onBack, onOpenProject, onOpenWorkspaceSection
   return (
     <div className="app-shell project-dashboard" onMouseMove={(event) => { if (event.clientX <= 24) setDashboardSidebarOpen(true); }}>
       <div className="project-dashboard-ghost-background" aria-hidden="true"><GhostFibers className="project-dashboard-ghost-fibers" glowColor="#323535" layers={3} twist={1.2} threads={72} fiberStyle="dots" depthOfField={0.85} hoverEffect="focus" intro mouseInteraction lineColor="#bcc5c5" secondaryColor="#323535" speed={0.22} density={0.65} particles={0.16} glow={0.42} brightness={0.72} dpr={1.25} /></div>
-      <EdgeRevealSidebar className="dashboard-sidebar" isOpen={dashboardSidebarOpen} label="Main navigation" onMouseLeave={(event) => { if (event.clientX > 24) setDashboardSidebarOpen(false); }}>
-        <a className="dashboard-brand" href="#" onClick={(event) => { event.preventDefault(); onBack(); }} aria-label="ANCHON home"><span className="dashboard-brand-mark"><AnchonLogo size={25} /></span><span><strong>ANCHON</strong><small>ARCHITECTURE STUDIO</small></span></a>
-        <div className="dashboard-nav-label">WORKSPACE</div>
-        <nav className="dashboard-nav">
-          <button type="button" className="is-active" aria-current="page"><Layers3 size={17} /><span>Projects</span><span className="dashboard-nav-count">{projects.length}</span></button>
-          <button type="button" onClick={() => openWorkspaceSection("learn")}><BookOpen size={17} /><span>Academy</span></button>
-
-        </nav>
-        <div className="dashboard-sidebar-spacer" />
-        <div className="dashboard-nav dashboard-nav-bottom"><button type="button" onClick={() => openWorkspaceSection("settings")}><Settings size={17} /><span>Settings</span></button></div>
-        <div className="dashboard-sidebar-footer"><span className="dashboard-status-dot" /> Private workspace</div>
-      </EdgeRevealSidebar>
+      <AppSidebar activeItem="designer" isOpen={dashboardSidebarOpen} projectCount={projects.length} onNavigate={(item) => { if (item === "settings") openWorkspaceSection("settings"); }} onMouseLeave={(event) => { if (event.clientX > 24) setDashboardSidebarOpen(false); }} />
       <div className="dashboard-main">
       <header className="topbar">
         <button className="nav-btn" onClick={onBack}><ArrowLeft size={14} /> HOME</button>
@@ -173,17 +161,6 @@ export function ProjectDashboard({ onBack, onOpenProject, onOpenWorkspaceSection
             <p>Keep each system design separate. Your private projects sync to your account across devices.</p>
           </div>
           <button data-tutorial="new-project" className="primary-btn" onClick={create} disabled={busy}><Plus size={14} /> NEW PROJECT</button>
-        </section>
-        <section className="github-connection panel github-connection-development" aria-labelledby="github-connection-title">
-          <div className="github-connection-heading">
-            <div className="github-connection-icon"><Github size={20} /></div>
-            <div className="github-connection-title">
-              <div className="section-kicker"><Workflow size={13} /> REPOSITORY INTEGRATION</div>
-              <h2 id="github-connection-title">Connect GitHub</h2>
-              <p>Repository connection and codebase analysis are currently being built. This feature will be available in a future update.</p>
-            </div>
-            <span className="github-building-pill">IN BUILDING</span>
-          </div>
         </section>
         {error && <div className="project-error" role="alert">{error}</div>}
         {shareMessage && <div className="project-share-feedback" role="status">{shareMessage}<button type="button" onClick={() => setShareMessage("")} aria-label="Dismiss share message">×</button></div>}
