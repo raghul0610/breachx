@@ -10,10 +10,8 @@ type AgentSidebarProps = {
 };
 
 export function AgentSidebar({ open, onClose, children, onMouseLeave }: AgentSidebarProps) {
-  if (!open) return null;
-
   return (
-    <aside id="floating-ai-chat-panel" className="agent-sidebar anchon-app-sidebar" aria-label="ANCHON architecture assistant" onMouseLeave={onMouseLeave}>
+    <aside id="floating-ai-chat-panel" className={`agent-sidebar anchon-app-sidebar ${open ? "is-open" : "is-closed"}`} aria-label="ANCHON architecture assistant" aria-hidden={!open} inert={!open} onMouseLeave={onMouseLeave}>
       <header className="agent-sidebar-heading">
         <div className="dashboard-brand agent-sidebar-brand">
           <span className="dashboard-brand-mark"><AnchonLogo size={23} /></span>
