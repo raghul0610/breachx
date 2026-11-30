@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { ArrowLeft, FolderPlus, Github, Layers3, MoreVertical, Pencil, Play, Plus, Settings, Share2, Workflow, Trash2 } from "lucide-react";
+import { ArrowLeft, FolderPlus, Github, MoreVertical, Pencil, Play, Plus, Share2, Workflow, Trash2 } from "lucide-react";
 import {
   createProject,
   deleteProject,
@@ -13,8 +13,7 @@ import { createProjectShare, deleteOwnedProject } from "../lib/projectsRepositor
 import "./ProjectDashboard.css";
 import { InteractiveTutorial } from "./InteractiveTutorial";
 import GhostFibers from "./GhostFibers";
-import { AnchonLogo } from "./AnchonLogo";
-import { EdgeRevealSidebar } from "./EdgeRevealSidebar";
+import { AppSidebar } from "./AppSidebar";
 
 export function ProjectDashboard({ onBack, onOpenProject, onOpenWorkspaceSection }: { onBack: () => void; onOpenProject: (projectId: string) => void; onOpenWorkspaceSection: (section: "settings") => void }) {
   const [projects, setProjects] = useState<ArchitectureProject[]>([]);
@@ -147,17 +146,7 @@ export function ProjectDashboard({ onBack, onOpenProject, onOpenWorkspaceSection
   return (
     <div className="app-shell project-dashboard" onMouseMove={(event) => { if (event.clientX <= 24) setDashboardSidebarOpen(true); }}>
       <div className="project-dashboard-ghost-background" aria-hidden="true"><GhostFibers className="project-dashboard-ghost-fibers" glowColor="#323535" layers={3} twist={1.2} threads={72} fiberStyle="dots" depthOfField={0.85} hoverEffect="focus" intro mouseInteraction lineColor="#bcc5c5" secondaryColor="#323535" speed={0.22} density={0.65} particles={0.16} glow={0.42} brightness={0.72} dpr={1.25} /></div>
-      <EdgeRevealSidebar className="dashboard-sidebar" isOpen={dashboardSidebarOpen} label="Main navigation" onMouseLeave={(event) => { if (event.clientX > 24) setDashboardSidebarOpen(false); }}>
-        <a className="dashboard-brand" href="#" onClick={(event) => { event.preventDefault(); onBack(); }} aria-label="ANCHON home"><span className="dashboard-brand-mark"><AnchonLogo size={25} /></span><span><strong>ANCHON</strong><small>ARCHITECTURE STUDIO</small></span></a>
-        <div className="dashboard-nav-label">WORKSPACE</div>
-        <nav className="dashboard-nav">
-          <button type="button" className="is-active" aria-current="page"><Layers3 size={17} /><span>Designer</span><span className="dashboard-nav-count">{projects.length}</span></button>
-
-        </nav>
-        <div className="dashboard-sidebar-spacer" />
-        <div className="dashboard-nav dashboard-nav-bottom"><button type="button" onClick={() => openWorkspaceSection("settings")}><Settings size={17} /><span>Settings</span></button></div>
-        <div className="dashboard-sidebar-footer"><span className="dashboard-status-dot" /> Private workspace</div>
-      </EdgeRevealSidebar>
+      <AppSidebar activeItem="designer" isOpen={dashboardSidebarOpen} projectCount={projects.length} onNavigate={(item) => { if (item === "settings") openWorkspaceSection("settings"); }} onMouseLeave={(event) => { if (event.clientX > 24) setDashboardSidebarOpen(false); }} />
       <div className="dashboard-main">
       <header className="topbar">
         <button className="nav-btn" onClick={onBack}><ArrowLeft size={14} /> HOME</button>
