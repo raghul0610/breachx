@@ -20,11 +20,11 @@ import {
   type Edge,
   type Node,
 } from "@xyflow/react";
-import { ArrowLeft, FileText, Layers, Layers3, Save, Trash2, FileDown, BookOpen, PlusCircle, Play, Undo2, Redo2, Link2, PanelRightClose, PanelRightOpen, GripVertical, GripHorizontal, MessageSquare, X, AlertTriangle, CheckCircle2, ShieldAlert } from "lucide-react";
+import { ArrowLeft, FileText, Layers, Save, BookOpen, Undo2, Redo2, Link2, X, AlertTriangle, CheckCircle2, ShieldAlert } from "lucide-react";
 import { exportArchitecturePdf } from "../lib/exportArchitecturePdf";
 import { supabase } from "../lib/supabase";
 import { BlueprintNode, type BlueprintNodeData } from "../components/BlueprintNode";
-import { CategoryIcon, getCategoryVisual } from "../components/CategoryIcon";
+import { CategoryIcon } from "../components/CategoryIcon";
 import { CATALOG, type CatalogItem } from "../lib/catalog";
 import { getComponentKnowledge } from "../lib/componentKnowledge";
 import { readSubmission, writeSubmission, logActivity, type DesignSubmission } from "../lib/storage";
@@ -784,7 +784,7 @@ function ParticipantEditor({
         window.setTimeout(() => document.querySelector<HTMLInputElement>(".component-library-search input")?.focus(), 0); return;
       }
       if (modifier && event.key.toLowerCase() === "s") { event.preventDefault(); void save(submitted ? "submitted" : "draft"); return; }
-      if (modifier && event.key === "/") { event.preventDefault(); setChatOpen((open) => !open); return; }
+      if (modifier && event.key === "/") { event.preventDefault(); setComponentLibraryOpen(false); setChatOpen((open) => !open); return; }
       if (modifier && event.key === "Enter") { event.preventDefault(); runRequestTrace(); return; }
       if (modifier && event.key.toLowerCase() === "d" && hasGraphSelection) { event.preventDefault(); duplicateSelected(); return; }
       if (!modifier && event.key.toLowerCase() === "f") { event.preventDefault(); void fitView({ padding: 0.2, duration: 350 }); return; }
@@ -811,10 +811,6 @@ function ParticipantEditor({
 
       if (!target.closest("#floating-ai-chat-panel, [data-ai-chat-toggle]")) setChatOpen(false);
       if (!target.closest("#component-library-popup, [data-component-library-trigger]")) setComponentLibraryOpen(false);
-      if (!target.closest(".right-panel, [data-inspector-trigger]")) {
-        
-        
-      }
       if (!target.closest(".workspace-shortcuts-dialog, [data-shortcuts-trigger]")) setShortcutsOpen(false);
     };
 
