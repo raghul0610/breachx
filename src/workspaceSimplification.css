@@ -1074,3 +1074,57 @@
 @media(max-width:620px) {
   .workspace-simplified #component-library-popup .component-library-browser {grid-template-columns:1fr!important}
 }
+
+
+/* Canvas click-to-search component insertion. */
+.workspace-simplified .canvas { position:relative!important; }
+.workspace-simplified .canvas-quick-insert {
+  position:absolute;z-index:180;width:min(310px,calc(100% - 24px));
+  border:1px solid #65727a;border-radius:10px;overflow:hidden;
+  background:linear-gradient(155deg,#252e34 0%,#151c21 100%);
+  box-shadow:0 18px 48px rgba(0,0,0,.52);color:#edf1f3;
+}
+.workspace-simplified .canvas-quick-insert input {
+  display:block;width:100%;height:42px;padding:0 13px;
+  border:0;border-bottom:1px solid #414b52;outline:none;
+  background:#171e23;color:#f0f3f5;font:500 12px/1.4 var(--anchon-font-ui,Inter,ui-sans-serif,system-ui,sans-serif);
+}
+.workspace-simplified .canvas-quick-insert input::placeholder {color:#8e9ba3}
+.workspace-simplified .canvas-quick-insert-results {max-height:230px;overflow:auto;padding:5px}
+.workspace-simplified .canvas-quick-insert-results button {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  width:100%;min-width:0;padding:9px 10px;border:0;border-radius:6px;
+  background:transparent;color:#e8edf0;text-align:left;cursor:pointer;
+}
+.workspace-simplified .canvas-quick-insert-results button:hover,
+.workspace-simplified .canvas-quick-insert-results button:focus-visible {
+  outline:none;background:#303a40;
+}
+.workspace-simplified .canvas-quick-insert-results button span {
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:600;
+}
+.workspace-simplified .canvas-quick-insert-results button small {
+  flex:none;color:#9eabb3;font-size:9px;
+}
+.workspace-simplified .canvas-quick-insert-results p {
+  margin:0;padding:12px;color:#9eabb3;font-size:11px;
+}
+
+/* Match the navigation sidebar's graphite surface and reveal the AI dock from the right edge. */
+.workspace-simplified .agent-sidebar {
+  border-color:#343d44!important;border-radius:14px 0 0 14px!important;
+  background:linear-gradient(180deg,#171e23 0%,#101519 100%)!important;
+  box-shadow:0 12px 34px rgba(0,0,0,.42)!important;
+}
+.workspace-simplified .agent-sidebar-heading {
+  background:#171e23!important;border-bottom-color:#343d44!important;
+}
+.workspace-simplified .agent-sidebar-brand-mark {
+  border-color:#4c5961!important;border-radius:8px!important;
+  background:linear-gradient(145deg,#303a40,#1b2227)!important;
+}
+.workspace-simplified .agent-sidebar-close {
+  border-color:#46525a!important;background:#222b30!important;
+}
+.workspace-simplified .agent-sidebar-content {background:transparent!important}
+.workspace-simplified .topbar-library-button > svg {display:none!important}
