@@ -55,7 +55,7 @@ export default async function handler(req: Request, res: Response) {
   if (!Array.isArray(body.nodes) || !Array.isArray(body.edges)) {
     return send(res, 400, { error: "Nodes and edges must be arrays." });
   }
-    return send(res, 400, { error: "Architectures require 3–24 nodes and no more than 48 connections." });
+  if (body.nodes.length < 3 || body.nodes.length > 24 || body.edges.length > 48) {
   }
 
   const catalogKeys = new Set(CATALOG.map((item) => item.typeKey));
