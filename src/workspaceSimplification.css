@@ -839,7 +839,7 @@
 }
 .workspace-simplified .workspace.right-panel-closed { --right-panel-width:0px!important; }
 .workspace-simplified .workspace .right-panel {
-  width:340px!important;min-width:340px!important;max-width:340px!important;
+  width:calc(100% - 12px)!important;min-width:0!important;max-width:none!important;
   margin:12px 12px 12px 0!important;padding:18px!important;
   border:1px solid #424b52!important;border-radius:14px!important;
   background:linear-gradient(155deg,#20262b 0%,#151a1e 100%)!important;
