@@ -13,7 +13,7 @@ export function AgentSidebar({ open, onClose, children, onMouseLeave }: AgentSid
   if (!open) return null;
 
   return (
-    <aside id="floating-ai-chat-panel" className="agent-sidebar" aria-label="ANCHON architecture assistant" onMouseLeave={onMouseLeave}>
+    <aside id="floating-ai-chat-panel" className="agent-sidebar anchon-app-sidebar" aria-label="ANCHON architecture assistant" onMouseLeave={onMouseLeave}>
       <header className="agent-sidebar-heading">
         <div className="agent-sidebar-brand">
           <span className="agent-sidebar-brand-mark"><AnchonLogo size={23} /></span>
