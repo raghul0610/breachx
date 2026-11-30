@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { ArrowLeft, FolderPlus, Github, MoreVertical, Pencil, Play, Plus, Share2, Workflow, Trash2 } from "lucide-react";
+import { ArrowLeft, FolderPlus, MoreVertical, Pencil, Play, Plus, Share2, Workflow, Trash2 } from "lucide-react";
 import {
   createProject,
   deleteProject,
@@ -161,17 +161,6 @@ export function ProjectDashboard({ onBack, onOpenProject, onOpenWorkspaceSection
             <p>Keep each system design separate. Your private projects sync to your account across devices.</p>
           </div>
           <button data-tutorial="new-project" className="primary-btn" onClick={create} disabled={busy}><Plus size={14} /> NEW PROJECT</button>
-        </section>
-        <section className="github-connection panel github-connection-development" aria-labelledby="github-connection-title">
-          <div className="github-connection-heading">
-            <div className="github-connection-icon"><Github size={20} /></div>
-            <div className="github-connection-title">
-              <div className="section-kicker"><Workflow size={13} /> REPOSITORY INTEGRATION</div>
-              <h2 id="github-connection-title">Connect GitHub</h2>
-              <p>Repository connection and codebase analysis are currently being built. This feature will be available in a future update.</p>
-            </div>
-            <span className="github-building-pill">IN BUILDING</span>
-          </div>
         </section>
         {error && <div className="project-error" role="alert">{error}</div>}
         {shareMessage && <div className="project-share-feedback" role="status">{shareMessage}<button type="button" onClick={() => setShareMessage("")} aria-label="Dismiss share message">×</button></div>}
