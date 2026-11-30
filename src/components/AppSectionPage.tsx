@@ -10,7 +10,7 @@ export function AppSectionPage({ onNavigate }: { section: "settings"; onNavigate
       <AppSidebar
         activeItem="settings"
         isOpen={sidebarOpen}
-        onNavigate={() => onNavigate("projects")}
+        onNavigate={(item) => { if (item === "designer") onNavigate("projects"); }}
         onMouseLeave={(event) => { if (event.clientX > 24) setSidebarOpen(false); }}
       />
       <div className="dashboard-main app-section-main">
