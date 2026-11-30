@@ -840,7 +840,6 @@ function ParticipantEditor({
           <button type="button" onClick={redo} disabled={futureRef.current.length === 0} title="Redo · Ctrl/Cmd+Shift+Z" aria-label="Redo"><Redo2 size={15} /></button>
           <button type="button" onClick={() => save(submitted ? "submitted" : "draft")} disabled={persisting} title="Save · Ctrl/Cmd+S" aria-label="Save"><Save size={15} /></button>
           <button type="button" onClick={runRequestTrace} disabled={!nodes.length} title="Trace flow · Ctrl/Cmd+Enter" aria-label="Trace flow"><Link2 size={15} /></button>
-          <button type="button" className="ai-toolbar-label" onClick={() => { setChatOpen((open) => !open); setComponentLibraryOpen(false); setQuickInsert(null); }} data-ai-chat-toggle title="ANCHON AI · Ctrl/Cmd+/" aria-label="Toggle ANCHON AI">AI</button>
           <button type="button" onClick={() => setShortcutsOpen(true)} data-shortcuts-trigger title="Keyboard shortcuts · ?" aria-label="Keyboard shortcuts"><span className="workspace-help-mark">?</span></button>
         </div>
       </header>
