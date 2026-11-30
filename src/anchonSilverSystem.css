@@ -1655,3 +1655,14 @@ button,input,textarea,select { font-family:var(--anchon-font-ui)!important; }
   .anchon-app-sidebar { width:min(280px,86vw)!important; }
   .app-section-content { padding:28px 18px 40px!important; }
 }
+
+
+/* Keep the Settings form comfortably inset from the shared navigation edge. */
+.app-section-shell .project-dashboard-content.app-section-content {
+  width:100%!important;max-width:none!important;margin:0!important;
+  padding:clamp(34px,5vw,64px) clamp(28px,5vw,72px) 56px!important;
+  box-sizing:border-box!important;
+}
+@media(max-width:760px) {
+  .app-section-shell .project-dashboard-content.app-section-content { padding:28px 18px 40px!important; }
+}
