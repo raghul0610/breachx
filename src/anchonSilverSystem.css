@@ -1609,3 +1609,49 @@ button,input,textarea,select { font-family:var(--anchon-font-ui)!important; }
 .app-shell:not(.project-dashboard) .catalog-detail-block button{background:#202a30!important;border-color:#46535b!important;color:#e2e8eb!important}
 .app-shell:not(.project-dashboard) .catalog-inspector button:hover,
 .app-shell:not(.project-dashboard) .catalog-detail-block button:hover{background:#2a353c!important;border-color:#87939a!important}
+
+
+
+/* Shared navigation sidebar and comfortable Settings content spacing. */
+.anchon-app-sidebar {
+  display:flex!important;flex-direction:column!important;gap:0!important;
+  padding:16px 14px 14px!important;background:#13181c!important;color:#edf0f2!important;
+}
+.anchon-app-sidebar .dashboard-brand {
+  display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;
+  min-height:54px!important;margin:0 0 24px!important;padding:5px 8px 16px!important;
+  border:0!important;border-bottom:1px solid #30383f!important;border-radius:0!important;
+  background:transparent!important;color:#edf0f2!important;text-align:left!important;cursor:pointer!important;
+}
+.anchon-app-sidebar .dashboard-brand-mark {
+  display:grid!important;place-items:center!important;flex:none!important;width:34px!important;height:34px!important;
+  border:1px solid #626d76!important;border-radius:9px!important;
+  background:linear-gradient(145deg,#343c43,#1d2328)!important;color:#e4e9ec!important;
+}
+.anchon-app-sidebar .dashboard-brand strong { display:block!important;font-size:11px!important;font-weight:650!important;letter-spacing:.08em!important; }
+.anchon-app-sidebar .dashboard-brand small { display:block!important;margin-top:3px!important;color:#87929a!important;font-size:8px!important;letter-spacing:.08em!important; }
+.anchon-app-sidebar .dashboard-nav-label { margin:0 0 9px!important;padding:0 9px!important;color:#87929a!important;font-size:8px!important;font-weight:650!important;letter-spacing:.14em!important; }
+.anchon-app-sidebar .dashboard-nav { display:flex!important;flex-direction:column!important;gap:3px!important; }
+.anchon-app-sidebar .dashboard-nav button {
+  display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;min-height:37px!important;
+  padding:0 10px!important;border:1px solid transparent!important;border-radius:7px!important;
+  background:transparent!important;color:#aeb7be!important;font-size:11px!important;font-weight:550!important;text-align:left!important;cursor:pointer!important;
+}
+.anchon-app-sidebar .dashboard-nav button svg { flex:none!important;color:#929da5!important; }
+.anchon-app-sidebar .dashboard-nav button:hover:not(:disabled) { background:#242b30!important;color:#f1f3f5!important; }
+.anchon-app-sidebar .dashboard-nav button.is-active { border-color:#515c65!important;background:linear-gradient(110deg,#30383e,#22282d)!important;color:#f2f4f6!important; }
+.anchon-app-sidebar .dashboard-nav button.is-active svg { color:#f1f4f6!important; }
+.anchon-app-sidebar .dashboard-nav-count {
+  display:grid!important;place-items:center!important;min-width:22px!important;height:20px!important;margin-left:auto!important;
+  padding:0 5px!important;border-radius:6px!important;background:#30383e!important;color:#d4dbe0!important;font-size:9px!important;
+}
+.anchon-app-sidebar .dashboard-sidebar-spacer { flex:1 1 auto!important;min-height:150px!important; }
+.anchon-app-sidebar .dashboard-nav-bottom { margin-top:auto!important;padding-top:12px!important;border-top:1px solid #30383f!important; }
+.anchon-app-sidebar .dashboard-sidebar-footer { display:flex!important;align-items:center!important;gap:8px!important;padding:18px 10px 3px!important;color:#87929a!important;font-size:9px!important; }
+.anchon-app-sidebar .dashboard-status-dot { width:7px!important;height:7px!important;border-radius:50%!important;background:#cbd2d8!important;box-shadow:0 0 8px rgba(220,226,231,.3)!important; }
+.app-section-content { width:min(1120px,100%)!important;padding:clamp(34px,5vw,64px) clamp(28px,5vw,72px) 56px!important; }
+.app-section-main { min-width:0!important; }
+@media(max-width:760px) {
+  .anchon-app-sidebar { width:min(280px,86vw)!important; }
+  .app-section-content { padding:28px 18px 40px!important; }
+}
