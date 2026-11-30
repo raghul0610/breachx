@@ -213,6 +213,9 @@ function ParticipantEditor({
   const [selectedCatalogTypeKey, setSelectedCatalogTypeKey] = useState<string | null>(null);
   const [leftPanelOpen, setLeftPanelOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const [quickInsert, setQuickInsert] = useState<{ left: number; top: number; flowPosition: { x: number; y: number } } | null>(null);
+  const [quickInsertQuery, setQuickInsertQuery] = useState("");
+  const quickInsertInputRef = useRef<HTMLInputElement | null>(null);
   const [navigationSidebarOpen, setNavigationSidebarOpen] = useState(false);
   const [requestTraceStep, setRequestTraceStep] = useState(-1);
   const [evaluationResult, setEvaluationResult] = useState<EvaluationResult | null>(null);
@@ -438,6 +441,7 @@ function ParticipantEditor({
     setHistoryVersion((version) => version + 1);
   }, [setNodes, setEdges, submitted]);
   const [persisting, setPersisting] = useState(false);
+  useEffect(() => { if (quickInsert) quickInsertInputRef.current?.focus(); }, [quickInsert]);
 
   const nodeTypes = useMemo(() => ({ blueprintNode: BlueprintNode }), []);
   const edgeTypes = useMemo(() => ({ curvedArchitectureEdge: CurvedArchitectureEdge }), []);
@@ -819,7 +823,7 @@ function ParticipantEditor({
   }, []);
 
   return (
-    <div className="app-shell workspace-simplified" onMouseMove={(event) => { if (event.clientX <= 24) setNavigationSidebarOpen(true); }}>
+    <div className="app-shell workspace-simplified" onMouseMove={(event) => { if (event.clientX <= 24) setNavigationSidebarOpen(true); if (event.clientX >= window.innerWidth - 24) setChatOpen(true); }}>
       <AppSidebar activeItem="designer" isOpen={navigationSidebarOpen} onNavigate={(item) => { if (item === "settings") onOpenSettings(); else onBack(); }} onMouseLeave={(event) => { if (event.clientX > 24) setNavigationSidebarOpen(false); }} />
       <header className="topbar">
         <button className="nav-btn" onClick={onBack}>
@@ -830,7 +834,7 @@ function ParticipantEditor({
           <span className="topbar-sub"> // SYSTEM DESIGN EVALUATOR</span>
         </div>
         <div className="topbar-right workspace-quick-actions">
-          <button type="button" className={"topbar-library-button " + (componentLibraryOpen ? "is-active" : "")} onClick={() => { setComponentLibraryOpen((open) => !open); setChatOpen(false); }} data-component-library-trigger aria-expanded={componentLibraryOpen} aria-controls="component-library-popup" data-tutorial="component-library-trigger"><Layers size={15} /><span>Components</span><kbd>⌘K</kbd></button>
+          <button type="button" className={"topbar-library-button " + (componentLibraryOpen ? "is-active" : "")} onClick={() => { setComponentLibraryOpen((open) => !open); setChatOpen(false); }} data-component-library-trigger aria-expanded={componentLibraryOpen} aria-controls="component-library-popup" data-tutorial="component-library-trigger"><span>Components</span><kbd>⌘K</kbd></button>
           <button type="button" onClick={undo} disabled={pastRef.current.length === 0} title="Undo · Ctrl/Cmd+Z" aria-label="Undo"><Undo2 size={15} /></button>
           <button type="button" onClick={redo} disabled={futureRef.current.length === 0} title="Redo · Ctrl/Cmd+Shift+Z" aria-label="Redo"><Redo2 size={15} /></button>
           <button type="button" onClick={() => save(submitted ? "submitted" : "draft")} disabled={persisting} title="Save · Ctrl/Cmd+S" aria-label="Save"><Save size={15} /></button>
@@ -920,7 +924,14 @@ function ParticipantEditor({
             </div>
           </section></>}
 
-        <section className="canvas" ref={canvasRef} tabIndex={0} aria-label="Architecture canvas" data-tutorial="canvas" data-tutorial-connections="true" onDoubleClick={(event) => { if (!(event.target instanceof HTMLElement) || !event.target.closest(".react-flow__pane")) return; setPendingInsertPosition(screenToFlowPosition({ x: event.clientX, y: event.clientY })); setComponentSearch(""); setComponentLibraryOpen(true);  }}>
+        <section className="canvas" ref={canvasRef} tabIndex={0} aria-label="Architecture canvas" data-tutorial="canvas" data-tutorial-connections="true">
+          {quickInsert && <div className="canvas-quick-insert" style={{ left: quickInsert.left, top: quickInsert.top }} onPointerDown={(event) => event.stopPropagation()}>
+            <input ref={quickInsertInputRef} value={quickInsertQuery} onChange={(event) => setQuickInsertQuery(event.target.value)} onKeyDown={(event) => { if (event.key === "Escape") { event.stopPropagation(); setQuickInsert(null); } }} placeholder="Type a component name…" aria-label="Find a component to add" />
+            <div className="canvas-quick-insert-results" role="listbox" aria-label="Matching components">
+              {CATALOG.filter((item) => { const query = quickInsertQuery.trim().toLowerCase(); return query && `${item.label} ${item.category} ${item.typeKey} ${"keywords" in item ? item.keywords.join(" ") : ""}`.toLowerCase().includes(query); }).slice(0, 7).map((item) => <button type="button" role="option" aria-selected="false" key={item.typeKey} onClick={() => { addCatalogNode(item, quickInsert.flowPosition); setQuickInsert(null); setQuickInsertQuery(""); }}><span>{item.label}</span><small>{item.category}</small></button>)}
+              {quickInsertQuery.trim() && CATALOG.every((item) => !`${item.label} ${item.category} ${item.typeKey} ${"keywords" in item ? item.keywords.join(" ") : ""}`.toLowerCase().includes(quickInsertQuery.trim().toLowerCase())) && <p>No matching components</p>}
+            </div>
+          </div>}
           <div className="canvas-toolbar workspace-canvas-toolbar">
             <div>
               <div className="section-kicker">
@@ -970,7 +981,7 @@ function ParticipantEditor({
             onNodeClick={(_, node) => {  setSelectedId(node.id); setSelectedEdgeId(null); setSelectedCatalogTypeKey(null);  setComponentLibraryOpen(false); canvasRef.current?.focus({ preventScroll: true }); }}
             onNodeDoubleClick={(_, node) => { setSelectedId(node.id); setSelectedEdgeId(null); setSelectedCatalogTypeKey(null);  setComponentLibraryOpen(false); canvasRef.current?.focus({ preventScroll: true });  }}
             onEdgeClick={(_, edge) => {  setSelectedEdgeId(edge.id); setSelectedId(null); setSelectedCatalogTypeKey(null);  setComponentLibraryOpen(false); canvasRef.current?.focus({ preventScroll: true }); }}
-            onPaneClick={() => {  setSelectedId(null); setSelectedEdgeId(null); setSelectedCatalogTypeKey(null);  }}
+            onPaneClick={(event) => { setSelectedId(null); setSelectedEdgeId(null); setSelectedCatalogTypeKey(null); const bounds = canvasRef.current?.getBoundingClientRect(); if (!bounds) return; setQuickInsert({ left: Math.max(12, Math.min(event.clientX - bounds.left, bounds.width - 330)), top: Math.max(58, Math.min(event.clientY - bounds.top, bounds.height - 190)), flowPosition: screenToFlowPosition({ x: event.clientX, y: event.clientY }) }); setQuickInsertQuery(""); setComponentLibraryOpen(false); }}
             onDragOver={(event) => {
               event.preventDefault();
               event.dataTransfer.dropEffect = "move";
@@ -999,7 +1010,7 @@ function ParticipantEditor({
 
         </div>
 
-        <AgentSidebar open={chatOpen} onClose={() => setChatOpen(false)}>
+        <AgentSidebar open={chatOpen} onClose={() => setChatOpen(false)} onMouseLeave={(event) => { if (event.clientX < window.innerWidth - 24) setChatOpen(false); }}>
           <ArchitectureAIChat
             name={applicationName}
             requirements={applicationDescription}
