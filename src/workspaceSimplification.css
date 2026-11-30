@@ -1116,15 +1116,29 @@
   background:linear-gradient(180deg,#171e23 0%,#101519 100%)!important;
   box-shadow:0 12px 34px rgba(0,0,0,.42)!important;
 }
+.workspace-simplified .agent-sidebar {padding:16px 14px 14px!important}
 .workspace-simplified .agent-sidebar-heading {
-  background:#171e23!important;border-bottom-color:#343d44!important;
+  display:flex!important;align-items:center!important;gap:10px!important;
+  min-height:54px!important;margin:0 0 18px!important;padding:5px 8px 16px!important;
+  border:0!important;border-bottom:1px solid #30383f!important;border-radius:0!important;
+  background:transparent!important;
 }
-.workspace-simplified .agent-sidebar-brand-mark {
-  border-color:#4c5961!important;border-radius:8px!important;
-  background:linear-gradient(145deg,#303a40,#1b2227)!important;
+.workspace-simplified .agent-sidebar-heading .dashboard-brand {
+  flex:1 1 auto!important;min-width:0!important;min-height:0!important;margin:0!important;
+  padding:0!important;border:0!important;
+}
+.workspace-simplified .agent-sidebar-heading .dashboard-brand-mark {
+  width:34px!important;height:34px!important;border-color:#626d76!important;
+  border-radius:9px!important;background:linear-gradient(145deg,#343c43,#1d2328)!important;
+}
+.workspace-simplified .agent-sidebar-heading .dashboard-brand strong {
+  color:#edf0f2!important;font-size:11px!important;font-weight:650!important;letter-spacing:.08em!important;
+}
+.workspace-simplified .agent-sidebar-heading .dashboard-brand small {
+  display:block!important;margin-top:3px!important;color:#87929a!important;font-size:8px!important;letter-spacing:.08em!important;
 }
 .workspace-simplified .agent-sidebar-close {
   border-color:#46525a!important;background:#222b30!important;
 }
-.workspace-simplified .agent-sidebar-content {background:transparent!important}
+.workspace-simplified .agent-sidebar-content {padding:0!important;background:transparent!important}
 .workspace-simplified .topbar-library-button > svg {display:none!important}
