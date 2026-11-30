@@ -1666,3 +1666,14 @@ button,input,textarea,select { font-family:var(--anchon-font-ui)!important; }
 @media(max-width:760px) {
   .app-section-shell .project-dashboard-content.app-section-content { padding:28px 18px 40px!important; }
 }
+
+
+/* Match the dashboard sidebar and inspector surfaces inside the canvas editor too. */
+.app-shell.workspace-simplified .edge-reveal-sidebar.anchon-app-sidebar {
+  background:#13181c!important;border-color:#30383f!important;
+}
+.app-shell.workspace-simplified .workspace .right-panel {
+  border-color:#424b52!important;
+  background:linear-gradient(155deg,#20262b 0%,#151a1e 100%)!important;
+  box-shadow:0 18px 48px rgba(0,0,0,.34)!important;
+}
