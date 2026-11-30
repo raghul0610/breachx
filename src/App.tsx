@@ -55,7 +55,7 @@ function AppContent() {
 
 
 export default function App() {
-  const sharePath = /^\\/share\\/([a-f0-9]{64})$/.exec(window.location.pathname);
+  const sharePath = new RegExp("^/share/([a-f0-9]{64})$").exec(window.location.pathname);
   if (sharePath) return <PublicSharePage token={sharePath[1]} />;
 
   const [authRequested, setAuthRequested] = useState(() => new URLSearchParams(window.location.search).has("share"));
