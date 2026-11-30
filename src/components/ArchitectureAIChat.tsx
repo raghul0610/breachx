@@ -155,7 +155,7 @@ export function ArchitectureAIChat({
     <section className="architecture-ai-chat" aria-label="AI architecture assistant" data-tutorial="architecture-ai-chat">
       <div className="ai-chat-heading">
         <div className="ai-chat-title-icon"><AnchonLogo size={21} /></div>
-        <div className="ai-chat-title"><strong>Want a hand?</strong><span>ANCHON architecture assistant · OpenRouter</span></div>
+        <div className="ai-chat-title"><strong>ARCHITECTURE ASSISTANT</strong><span>Plan and apply design changes · OpenRouter</span></div>
         <span className="ai-chat-live-dot" title="Assistant available" />
       </div>
       <div className="ai-chat-mode" role="group" aria-label="AI operating mode">
