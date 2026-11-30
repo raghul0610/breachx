@@ -834,12 +834,12 @@ function ParticipantEditor({
           <span className="topbar-sub"> // SYSTEM DESIGN EVALUATOR</span>
         </div>
         <div className="topbar-right workspace-quick-actions">
-          <button type="button" className={"topbar-library-button " + (componentLibraryOpen ? "is-active" : "")} onClick={() => { setComponentLibraryOpen((open) => !open); setChatOpen(false); }} data-component-library-trigger aria-expanded={componentLibraryOpen} aria-controls="component-library-popup" data-tutorial="component-library-trigger"><span>Components</span><kbd>⌘K</kbd></button>
+          <button type="button" className={"topbar-library-button " + (componentLibraryOpen ? "is-active" : "")} onClick={() => { setComponentLibraryOpen((open) => !open); setChatOpen(false); setQuickInsert(null); }} data-component-library-trigger aria-expanded={componentLibraryOpen} aria-controls="component-library-popup" data-tutorial="component-library-trigger"><span>Components</span><kbd>⌘K</kbd></button>
           <button type="button" onClick={undo} disabled={pastRef.current.length === 0} title="Undo · Ctrl/Cmd+Z" aria-label="Undo"><Undo2 size={15} /></button>
           <button type="button" onClick={redo} disabled={futureRef.current.length === 0} title="Redo · Ctrl/Cmd+Shift+Z" aria-label="Redo"><Redo2 size={15} /></button>
           <button type="button" onClick={() => save(submitted ? "submitted" : "draft")} disabled={persisting} title="Save · Ctrl/Cmd+S" aria-label="Save"><Save size={15} /></button>
           <button type="button" onClick={runRequestTrace} disabled={!nodes.length} title="Trace flow · Ctrl/Cmd+Enter" aria-label="Trace flow"><Link2 size={15} /></button>
-          <button type="button" onClick={() => { setChatOpen((open) => !open); setComponentLibraryOpen(false); }} data-ai-chat-toggle title="ANCHON AI · Ctrl/Cmd+/" aria-label="Toggle ANCHON AI"><AnchonLogo size={19} /></button>
+          <button type="button" onClick={() => { setChatOpen((open) => !open); setComponentLibraryOpen(false); setQuickInsert(null); }} data-ai-chat-toggle title="ANCHON AI · Ctrl/Cmd+/" aria-label="Toggle ANCHON AI"><AnchonLogo size={19} /></button>
           <button type="button" onClick={() => setShortcutsOpen(true)} data-shortcuts-trigger title="Keyboard shortcuts · ?" aria-label="Keyboard shortcuts"><span className="workspace-help-mark">?</span></button>
         </div>
       </header>
@@ -978,9 +978,9 @@ function ParticipantEditor({
             deleteKeyCode={null}
             onConnect={onConnect}
             onReconnect={onReconnect}
-            onNodeClick={(_, node) => {  setSelectedId(node.id); setSelectedEdgeId(null); setSelectedCatalogTypeKey(null);  setComponentLibraryOpen(false); canvasRef.current?.focus({ preventScroll: true }); }}
+            onNodeClick={(_, node) => { setQuickInsert(null); setSelectedId(node.id); setSelectedEdgeId(null); setSelectedCatalogTypeKey(null);  setComponentLibraryOpen(false); canvasRef.current?.focus({ preventScroll: true }); }}
             onNodeDoubleClick={(_, node) => { setSelectedId(node.id); setSelectedEdgeId(null); setSelectedCatalogTypeKey(null);  setComponentLibraryOpen(false); canvasRef.current?.focus({ preventScroll: true });  }}
-            onEdgeClick={(_, edge) => {  setSelectedEdgeId(edge.id); setSelectedId(null); setSelectedCatalogTypeKey(null);  setComponentLibraryOpen(false); canvasRef.current?.focus({ preventScroll: true }); }}
+            onEdgeClick={(_, edge) => { setQuickInsert(null); setSelectedEdgeId(edge.id); setSelectedId(null); setSelectedCatalogTypeKey(null);  setComponentLibraryOpen(false); canvasRef.current?.focus({ preventScroll: true }); }}
             onPaneClick={(event) => { setSelectedId(null); setSelectedEdgeId(null); setSelectedCatalogTypeKey(null); const bounds = canvasRef.current?.getBoundingClientRect(); if (!bounds) return; setQuickInsert({ left: Math.max(12, Math.min(event.clientX - bounds.left, bounds.width - 330)), top: Math.max(58, Math.min(event.clientY - bounds.top, bounds.height - 190)), flowPosition: screenToFlowPosition({ x: event.clientX, y: event.clientY }) }); setQuickInsertQuery(""); setComponentLibraryOpen(false); }}
             onDragOver={(event) => {
               event.preventDefault();
