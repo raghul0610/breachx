@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { ArrowLeft, BookOpen, FolderPlus, Github, Layers3, MoreVertical, Pencil, Play, Plus, Settings, Share2, Workflow, Trash2 } from "lucide-react";
+import { ArrowLeft, FolderPlus, Github, Layers3, MoreVertical, Pencil, Play, Plus, Settings, Share2, Workflow, Trash2 } from "lucide-react";
 import {
   createProject,
   deleteProject,
@@ -16,7 +16,7 @@ import GhostFibers from "./GhostFibers";
 import { AnchonLogo } from "./AnchonLogo";
 import { EdgeRevealSidebar } from "./EdgeRevealSidebar";
 
-export function ProjectDashboard({ onBack, onOpenProject, onOpenWorkspaceSection }: { onBack: () => void; onOpenProject: (projectId: string) => void; onOpenWorkspaceSection: (section: "learn" | "guide" | "settings") => void }) {
+export function ProjectDashboard({ onBack, onOpenProject, onOpenWorkspaceSection }: { onBack: () => void; onOpenProject: (projectId: string) => void; onOpenWorkspaceSection: (section: "settings") => void }) {
   const [projects, setProjects] = useState<ArchitectureProject[]>([]);
   const [dashboardSidebarOpen, setDashboardSidebarOpen] = useState(false);
   const [error, setError] = useState("");
@@ -74,7 +74,7 @@ export function ProjectDashboard({ onBack, onOpenProject, onOpenWorkspaceSection
     }
   };
 
-  const openWorkspaceSection = (section: "learn" | "guide" | "settings") => onOpenWorkspaceSection(section);
+  const openWorkspaceSection = (section: "settings") => onOpenWorkspaceSection(section);
   useEffect(() => { if (!contextMenu) return; const close = () => setContextMenu(null); const keydown = (event: KeyboardEvent) => { if (event.key === "Escape") close(); }; window.addEventListener("pointerdown", close); window.addEventListener("resize", close); window.addEventListener("scroll", close, true); window.addEventListener("keydown", keydown); return () => { window.removeEventListener("pointerdown", close); window.removeEventListener("resize", close); window.removeEventListener("scroll", close, true); window.removeEventListener("keydown", keydown); }; }, [contextMenu]);
 
   const rename = (project: ArchitectureProject) => {
@@ -151,8 +151,7 @@ export function ProjectDashboard({ onBack, onOpenProject, onOpenWorkspaceSection
         <a className="dashboard-brand" href="#" onClick={(event) => { event.preventDefault(); onBack(); }} aria-label="ANCHON home"><span className="dashboard-brand-mark"><AnchonLogo size={25} /></span><span><strong>ANCHON</strong><small>ARCHITECTURE STUDIO</small></span></a>
         <div className="dashboard-nav-label">WORKSPACE</div>
         <nav className="dashboard-nav">
-          <button type="button" className="is-active" aria-current="page"><Layers3 size={17} /><span>Projects</span><span className="dashboard-nav-count">{projects.length}</span></button>
-          <button type="button" onClick={() => openWorkspaceSection("learn")}><BookOpen size={17} /><span>Academy</span></button>
+          <button type="button" className="is-active" aria-current="page"><Layers3 size={17} /><span>Designer</span><span className="dashboard-nav-count">{projects.length}</span></button>
 
         </nav>
         <div className="dashboard-sidebar-spacer" />
