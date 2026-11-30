@@ -31,6 +31,7 @@ import { readSubmission, writeSubmission, logActivity, type DesignSubmission } f
 import { deleteGraphSelection } from "../lib/graphEditing";
 import { InteractiveTutorial } from "../components/InteractiveTutorial";
 import { AnchonLogo } from "../components/AnchonLogo";
+import { AppSidebar } from "../components/AppSidebar";
 import { ArchitectureAIChat } from "../components/ArchitectureAIChat";
 import { WorkspaceShare, WorkspaceSettings } from "../components/WorkspacePanels";
 import { evaluateSystemDesign, type EvaluationResult } from "../lib/evaluationEngine";
@@ -211,6 +212,7 @@ function ParticipantEditor({
   const [rightPanelOpen, setRightPanelOpen] = useState(false);
   const [requirementsInspectorOpen, setRequirementsInspectorOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const [navigationSidebarOpen, setNavigationSidebarOpen] = useState(false);
   const [requestTraceStep, setRequestTraceStep] = useState(-1);
   const [evaluationResult, setEvaluationResult] = useState<EvaluationResult | null>(null);
   const [evaluationFingerprint, setEvaluationFingerprint] = useState<string | null>(null);
@@ -810,8 +812,28 @@ function ParticipantEditor({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [hasGraphSelection, selectedCatalogTypeKey, submitted, undo, redo, removeSelected, duplicateSelected, fitView, pushHistory, setNodes, setEdges, save, runRequestTrace, shortcutsOpen, chatOpen, componentLibraryOpen, rightPanelOpen]);
 
+
+  useEffect(() => {
+    const closeInactiveOverlays = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+
+      if (!target.closest("#floating-ai-chat-panel, .floating-ai-chat-trigger, [data-ai-chat-toggle]")) setChatOpen(false);
+      if (!target.closest("#component-library-popup, [data-component-library-trigger]")) setComponentLibraryOpen(false);
+      if (!target.closest(".right-panel, [data-inspector-trigger]")) {
+        setRightPanelOpen(false);
+        setRequirementsInspectorOpen(false);
+      }
+      if (!target.closest(".workspace-shortcuts-dialog, [data-shortcuts-trigger]")) setShortcutsOpen(false);
+    };
+
+    document.addEventListener("pointerdown", closeInactiveOverlays);
+    return () => document.removeEventListener("pointerdown", closeInactiveOverlays);
+  }, []);
+
   return (
-    <div className="app-shell workspace-simplified">
+    <div className="app-shell workspace-simplified" onMouseMove={(event) => { if (event.clientX <= 24) setNavigationSidebarOpen(true); }}>
+      <AppSidebar activeItem="designer" isOpen={navigationSidebarOpen} onNavigate={(item) => { if (item === "settings") onOpenSettings(); else onBack(); }} onMouseLeave={(event) => { if (event.clientX > 24) setNavigationSidebarOpen(false); }} />
       <header className="topbar">
         <button className="nav-btn" onClick={onBack}>
           <ArrowLeft size={14} /> HOME
@@ -821,13 +843,13 @@ function ParticipantEditor({
           <span className="topbar-sub"> // SYSTEM DESIGN EVALUATOR</span>
         </div>
         <div className="topbar-right workspace-quick-actions">
-          <button type="button" className={"topbar-library-button " + (componentLibraryOpen ? "is-active" : "")} onClick={() => { setComponentLibraryOpen((open) => !open); setRightPanelOpen(false); }} aria-expanded={componentLibraryOpen} aria-controls="component-library-popup" data-tutorial="component-library-trigger"><Layers size={15} /><span>Components</span><kbd>⌘K</kbd></button>
+          <button type="button" className={"topbar-library-button " + (componentLibraryOpen ? "is-active" : "")} onClick={() => { setComponentLibraryOpen((open) => !open); setRightPanelOpen(false); }} data-component-library-trigger aria-expanded={componentLibraryOpen} aria-controls="component-library-popup" data-tutorial="component-library-trigger"><Layers size={15} /><span>Components</span><kbd>⌘K</kbd></button>
           <button type="button" onClick={undo} disabled={pastRef.current.length === 0} title="Undo · Ctrl/Cmd+Z" aria-label="Undo"><Undo2 size={15} /></button>
           <button type="button" onClick={redo} disabled={futureRef.current.length === 0} title="Redo · Ctrl/Cmd+Shift+Z" aria-label="Redo"><Redo2 size={15} /></button>
           <button type="button" onClick={() => save(submitted ? "submitted" : "draft")} disabled={persisting} title="Save · Ctrl/Cmd+S" aria-label="Save"><Save size={15} /></button>
           <button type="button" onClick={runRequestTrace} disabled={!nodes.length} title="Trace flow · Ctrl/Cmd+Enter" aria-label="Trace flow"><Link2 size={15} /></button>
-          <button type="button" onClick={() => setChatOpen((open) => !open)} title="ANCHON AI · Ctrl/Cmd+/" aria-label="Toggle ANCHON AI"><AnchonLogo size={19} /></button>
-          <button type="button" onClick={() => setShortcutsOpen(true)} title="Keyboard shortcuts · ?" aria-label="Keyboard shortcuts"><span className="workspace-help-mark">?</span></button>
+          <button type="button" onClick={() => setChatOpen((open) => !open)} data-ai-chat-toggle title="ANCHON AI · Ctrl/Cmd+/" aria-label="Toggle ANCHON AI"><AnchonLogo size={19} /></button>
+          <button type="button" onClick={() => setShortcutsOpen(true)} data-shortcuts-trigger title="Keyboard shortcuts · ?" aria-label="Keyboard shortcuts"><span className="workspace-help-mark">?</span></button>
         </div>
       </header>
 
@@ -883,7 +905,7 @@ function ParticipantEditor({
               <div className="component-library-results">
                 <div className="component-library-results-heading"><div><span className="section-kicker">{componentSearch.trim() ? "SEARCH RESULTS" : "COMPONENT CATEGORY"}</span><h3>{componentSearch.trim() ? "Matching components" : libraryActiveCategory}</h3><p>{componentSearch.trim() ? "Results across every category" : "Drag a component onto the canvas, or select it to inspect before adding."}</p></div><span className="component-results-count">{CATALOG.filter((item) => (componentSearch.trim() ? true : item.category === libraryActiveCategory) && (!componentSearch.trim() || `${item.label} ${item.category} ${item.typeKey} ${"keywords" in item ? item.keywords.join(" ") : ""}`.toLowerCase().includes(componentSearch.trim().toLowerCase()))).length} ITEMS</span></div>
                 <div className="component-library-node-grid">
-                  {CATALOG.filter((item) => (componentSearch.trim() ? true : item.category === libraryActiveCategory) && (!componentSearch.trim() || `${item.label} ${item.category} ${item.typeKey} ${"keywords" in item ? item.keywords.join(" ") : ""}`.toLowerCase().includes(componentSearch.trim().toLowerCase()))).sort((a, b) => componentSort === "name" ? a.label.localeCompare(b.label) : 0).map((item) => <button key={item.typeKey} className={`catalog-item catalog-item--${getCategoryVisual(item.category).tone} component-dock-item ${selectedCatalogTypeKey === item.typeKey ? "catalog-item-active" : ""}`} draggable onDragStart={(event) => { event.dataTransfer.setData("application/breachx-component", item.typeKey); event.dataTransfer.effectAllowed = "move"; }} onClick={() => { setSelectedCatalogTypeKey(item.typeKey); setSelectedId(null); setSelectedEdgeId(null); setRightPanelOpen(true); setNodes((current) => current.map((node) => ({ ...node, selected: false }))); setEdges((current) => current.map((edge) => ({ ...edge, selected: false }))); setCatalogNotes(""); setShowFullExplanation(false); }} onDoubleClick={() => { addCatalogNode(item, pendingInsertPosition ?? undefined); setPendingInsertPosition(null); setComponentLibraryOpen(false); setRightPanelOpen(true); }} aria-pressed={selectedCatalogTypeKey === item.typeKey} title={`${item.label} · ${item.category}`}>
+                  {CATALOG.filter((item) => (componentSearch.trim() ? true : item.category === libraryActiveCategory) && (!componentSearch.trim() || `${item.label} ${item.category} ${item.typeKey} ${"keywords" in item ? item.keywords.join(" ") : ""}`.toLowerCase().includes(componentSearch.trim().toLowerCase()))).sort((a, b) => componentSort === "name" ? a.label.localeCompare(b.label) : 0).map((item) => <button key={item.typeKey} className={`catalog-item catalog-item--${getCategoryVisual(item.category).tone} component-dock-item ${selectedCatalogTypeKey === item.typeKey ? "catalog-item-active" : ""}`} draggable onDragStart={(event) => { event.dataTransfer.setData("application/breachx-component", item.typeKey); event.dataTransfer.effectAllowed = "move"; }} onClick={() => { setComponentLibraryOpen(false); setSelectedCatalogTypeKey(item.typeKey); setSelectedId(null); setSelectedEdgeId(null); setRightPanelOpen(true); setNodes((current) => current.map((node) => ({ ...node, selected: false }))); setEdges((current) => current.map((edge) => ({ ...edge, selected: false }))); setCatalogNotes(""); setShowFullExplanation(false); }} onDoubleClick={() => { addCatalogNode(item, pendingInsertPosition ?? undefined); setPendingInsertPosition(null); setComponentLibraryOpen(false); setRightPanelOpen(true); }} aria-pressed={selectedCatalogTypeKey === item.typeKey} title={`${item.label} · ${item.category}`}>
                     <span className="catalog-item-title"><span className="catalog-item-icon"><CategoryIcon category={item.category} size={15} /></span><span>{item.label}</span></span><small>{item.category}</small>
                   </button>)}
                   {CATALOG.filter((item) => (componentSearch.trim() ? true : item.category === libraryActiveCategory) && (!componentSearch.trim() || `${item.label} ${item.category} ${item.typeKey} ${"keywords" in item ? item.keywords.join(" ") : ""}`.toLowerCase().includes(componentSearch.trim().toLowerCase()))).length === 0 && <div className="component-library-empty"><BookOpen size={22} /><strong>No components found</strong><span>Try another search term or category.</span></div>}
@@ -973,7 +995,7 @@ function ParticipantEditor({
 
         <div className={`panel-resizer panel-resizer-vertical panel-resizer-right ${rightPanelOpen ? "" : "is-hidden"}`} role="separator" aria-label="Resize inspector sidebar" aria-orientation="vertical" title="Drag to resize inspector" onPointerDown={(event) => { event.preventDefault(); setResizeDrag({ type: "right", start: event.clientX, initial: rightPanelWidth }); }}><GripVertical size={14} /></div>
         {rightPanelOpen ? <aside className="sidebar right-panel" data-tutorial="inspector">
-          <div className="panel-heading-row"><div className="section-kicker">INSPECTOR</div><button className="panel-toggle-button" type="button" onClick={() => { setRightPanelOpen(false); setRequirementsInspectorOpen(false); }} aria-label="Collapse inspector sidebar" title="Collapse sidebar"><PanelRightClose size={15} /></button></div>
+          <div className="inspector-heading"><div className="inspector-heading-copy"><span>DESIGN INSPECTOR</span><strong>{selectedCatalogItem?.label ?? (selected ? selected.data.label : selectedEdge ? "Connection" : requirementsInspectorOpen ? "Architecture analysis" : "Selection details")}</strong></div><button className="panel-toggle-button" type="button" onClick={() => { setRightPanelOpen(false); setRequirementsInspectorOpen(false); }} aria-label="Collapse inspector sidebar" title="Collapse sidebar"><PanelRightClose size={15} /></button></div>
 
           {selectedCatalogItem && selectedKnowledge ? (
             <div className="catalog-inspector">
@@ -1095,22 +1117,13 @@ function ParticipantEditor({
             <span>{requestTraceStep >= requestTraceEdges.length ? "All reachable connections have been traversed." : "Following the connected request path. The canvas will focus each node in sequence."}</span>
             <button type="button" onClick={() => setRequestTraceStep(-1)}>END TRACE</button>
           </section>}
-          <div className="editor-history-status" aria-live="polite" data-tutorial="connections">{pastRef.current.length} undo step{pastRef.current.length === 1 ? "" : "s"} available · {futureRef.current.length} redo step{futureRef.current.length === 1 ? "" : "s"} </div>
-
-          <div className="submission-rule">
-            {submitted
-              ? "Blueprint saved. Continue editing or export your design as a PDF."
-              : canSubmit
-                ? "Blueprint is ready to save."
-                : "Add an application description, 3 components and 2 connections to save."}
-          </div>
         </aside> : null}
       </div>
       {activeWorkspaceSection === "canvas" && !chatOpen && <button type="button" className="floating-ai-chat-trigger" style={{ left: `calc(50% + ${chatOffset.x}px)`, bottom: `calc(18vh - ${chatOffset.y}px)` }} onPointerDown={(event) => { chatDragRef.current = { pointerX: event.clientX, pointerY: event.clientY, originX: chatOffset.x, originY: chatOffset.y, moved: false }; event.currentTarget.setPointerCapture(event.pointerId); }} onPointerMove={(event) => { const drag = chatDragRef.current; if (!drag) return; const dx = event.clientX - drag.pointerX, dy = event.clientY - drag.pointerY; if (Math.abs(dx) + Math.abs(dy) > 5) drag.moved = true; if (drag.moved) { const maxX = Math.max(0, window.innerWidth / 2 - 36); const baseBottom = window.innerHeight * 0.18; const minY = baseBottom - (window.innerHeight - 36); const maxY = baseBottom - 18; setChatOffset({ x: Math.max(-maxX, Math.min(maxX, drag.originX + dx)), y: Math.max(minY, Math.min(maxY, drag.originY + dy)) }); } }} onPointerUp={() => { const moved = chatDragRef.current?.moved ?? false; chatDragRef.current = null; if (!moved) setChatOpen(true); }} onPointerCancel={() => { chatDragRef.current = null; }} aria-expanded={chatOpen} aria-controls="floating-ai-chat-panel" aria-label="Open ANCHON assistant" title="Drag to move · Click to open">
         <span className="anchon-bubble-mark" aria-hidden="true"><AnchonLogo size={42} /></span>
       </button>}
       {activeWorkspaceSection === "canvas" && <div id="floating-ai-chat-panel" className={`floating-ai-chat-panel ${chatOpen ? "is-open" : ""}`} style={{ "--chat-offset-x": `${chatOffset.x}px`, "--chat-offset-y": `${chatOffset.y}px` } as CSSProperties} aria-hidden={!chatOpen}>
-        <div className="floating-ai-chat-panel-heading"><strong>ANCHON AI</strong><button type="button" className="anchon-chat-close" onClick={() => setChatOpen(false)} aria-label="Close ANCHON assistant"><X size={16} /></button></div>
+        <div className="floating-ai-chat-panel-heading"><div className="floating-ai-chat-brand"><AnchonLogo size={22} /><strong>Want a hand?</strong></div><button type="button" className="anchon-chat-close" onClick={() => setChatOpen(false)} aria-label="Close ANCHON assistant"><X size={16} /></button></div>
                   <ArchitectureAIChat
             name={applicationName}
             requirements={applicationDescription}
