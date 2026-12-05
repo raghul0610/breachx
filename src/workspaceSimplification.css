@@ -1216,3 +1216,30 @@
   .workspace-simplified .agent-sidebar {top:78px!important;right:0!important;bottom:8px!important;width:min(390px,calc(100vw - 18px))!important}
   .workspace-simplified .ai-sidebar-hover-zone {top:78px!important;width:16px!important}
 }
+
+
+/* Keep the primary request-tracing action explicit and discoverable in the workspace navigation. */
+.workspace-simplified .workspace-quick-actions .run-request-nav-button {
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;
+  min-width:max-content!important;height:36px!important;padding:0 13px!important;
+  border:1px solid #d0d8dd!important;border-radius:8px!important;
+  background:linear-gradient(115deg,#eef2f4,#c4cdd3)!important;
+  color:#11171b!important;font-size:11px!important;font-weight:750!important;
+  letter-spacing:.025em!important;white-space:nowrap!important;
+}
+.workspace-simplified .workspace-quick-actions .run-request-nav-button:hover:not(:disabled) {
+  border-color:#fff!important;background:#fff!important;color:#080d10!important;
+}
+.workspace-simplified .workspace-quick-actions .run-request-nav-button:disabled {
+  opacity:.4!important;cursor:not-allowed!important;
+}
+.workspace-simplified .workspace-quick-actions .run-request-nav-button svg {
+  flex:none!important;width:14px!important;height:14px!important;
+}
+.workspace-simplified .workspace-quick-actions .run-request-nav-button span {
+  display:inline!important;visibility:visible!important;
+}
+@media(max-width:620px) {
+  .workspace-simplified .workspace-quick-actions {gap:4px!important}
+  .workspace-simplified .workspace-quick-actions .run-request-nav-button {padding:0 8px!important;font-size:10px!important}
+}
