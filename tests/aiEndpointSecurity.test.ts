@@ -144,9 +144,9 @@ function timeoutError() {
 }
 
 describe("architecture generator execution budget", () => {
-  it("allows two minutes for the free provider within a 150-second Vercel function", () => {
-    expect(GENERATOR_PROVIDER_TIMEOUT_MS).toBe(120_000);
-    expect(generateConfig.maxDuration).toBe(150);
+  it("allows three minutes for the free provider within a 210-second Vercel function", () => {
+    expect(GENERATOR_PROVIDER_TIMEOUT_MS).toBe(180_000);
+    expect(generateConfig.maxDuration).toBe(210);
     // Other AI endpoints retain their existing shared timeout budget.
     expect(AI_REQUEST_LIMITS.providerTimeoutMs).toBe(45_000);
   });
