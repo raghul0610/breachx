@@ -23,6 +23,22 @@ function logProviderEvent(event: Record<string, string | number | boolean | null
   console.info(JSON.stringify({ service: "anchon-ai-generator", ...event }));
 }
 
+async function readProviderErrorDetails(response: Response, key: string): Promise<{ providerErrorCode: string | number | null; providerErrorMessage: string | null }> {
+  try {
+    const payload = await response.json() as { error?: { code?: unknown; message?: unknown } };
+    const providerError = payload?.error;
+    const code = typeof providerError?.code === "string" || typeof providerError?.code === "number"
+      ? providerError.code
+      : null;
+    const message = typeof providerError?.message === "string"
+      ? providerError.message.replaceAll(key, "[redacted]").replace(/[\r\n\t]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 240)
+      : null;
+    return { providerErrorCode: code, providerErrorMessage: message };
+  } catch {
+    return { providerErrorCode: null, providerErrorMessage: null };
+  }
+}
+
 class ProviderStreamError extends Error {
   constructor(message: string) {
     super(message);
@@ -206,7 +222,8 @@ export default async function handler(req: any, res: any) {
   const body = req.body as Record<string, unknown>;
   const validationError = validateGeneratorPayload(body);
   if (validationError) return send(res, 400, { error: validationError });
-  const key = process.env.OPENROUTER_API_KEY;
+  // Vercel values are raw secrets; tolerate accidental surrounding whitespace or a pasted Bearer prefix.
+  const key = process.env.OPENROUTER_API_KEY?.trim().replace(/^Bearer\s+/i, "").trim();
   if (!key) return send(res, 503, { error: "Architecture generation is not configured on the server." });
 
   const { name, requirements, instruction, currentArchitecture } = body as { name: string; requirements: string; instruction?: string; currentArchitecture?: unknown };
@@ -290,7 +307,20 @@ export default async function handler(req: any, res: any) {
       const latencyMs = Date.now() - attemptStartedAt;
       const requestId = response.headers?.get?.("x-request-id") ?? response.headers?.get?.("x-openrouter-request-id") ?? null;
       logProviderEvent({ event: "response", model, attempt, status: response.status, latencyMs, timedOut: false, requestId });
-      if (!response.ok) return send(res, 502, { error: "The architecture provider failed. Try again shortly." });
+      if (!response.ok) {
+        const providerError = await readProviderErrorDetails(response, key);
+        logProviderEvent({ event: "provider_rejected_request", model, attempt, status: response.status, ...providerError });
+        const message = response.status === 401
+          ? "OpenRouter rejected the configured API key. Check the raw OPENROUTER_API_KEY value in Vercel Production and deploy a new build."
+          : response.status === 402
+            ? "OpenRouter reports that this account has insufficient credits for the selected route."
+            : response.status === 403
+              ? "OpenRouter denied access to the selected model or provider route."
+              : response.status === 429
+                ? "OpenRouter rate-limited this request. Try again shortly."
+                : "The architecture provider failed. Try again shortly.";
+        return send(res, 502, { error: message });
+      }
 
       // HTTP 200 only confirms headers. Consume the SSE stream and inspect
       // in-band provider errors before treating the generation as successful.

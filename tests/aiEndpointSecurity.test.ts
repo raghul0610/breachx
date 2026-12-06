@@ -588,6 +588,30 @@ describe("AI endpoint security", () => {
   // ------------------------------------------------------------ provider faults
 
   describe("provider failure handling", () => {
+    it("normalizes whitespace and an accidental Bearer prefix in the provider key", async () => {
+      process.env.OPENROUTER_API_KEY = `  Bearer ${TEST_PROVIDER_KEY}  `;
+      mocks.providerResponse = () => providerContent(goodArchitecture);
+      const { res, state } = response();
+      await generateHandler(request(validGenerator) as never, res);
+      expect(state.statusCode).toBe(200);
+      const [, init] = providerCalls()[0] as [unknown, RequestInit];
+      const sentHeaders = init.headers as Record<string, string>;
+      expect(sentHeaders.Authorization).toBe(`Bearer ${TEST_PROVIDER_KEY}`);
+    });
+
+    it("returns an actionable message when OpenRouter rejects the provider key", async () => {
+      mocks.providerResponse = () => ({
+        ok: false,
+        status: 401,
+        json: async () => ({ error: { code: 401, message: `Invalid API key ${TEST_PROVIDER_KEY}` } }),
+      });
+      const { res, state } = response();
+      await generateHandler(request(validGenerator) as never, res);
+      expect(state.statusCode).toBe(502);
+      expect(state.body).toMatchObject({ error: expect.stringContaining("OpenRouter rejected the configured API key") });
+      expect(JSON.stringify(state.body)).not.toContain(TEST_PROVIDER_KEY);
+    });
+
     it("returns 502 without leaking the upstream response body", async () => {
       for (const [handler, body] of [[evaluateHandler, validEvaluation], [generateHandler, validGenerator]] as const) {
         const { res, state } = response();
