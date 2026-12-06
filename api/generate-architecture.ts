@@ -31,7 +31,7 @@ async function readProviderErrorDetails(response: Response, key: string): Promis
       ? providerError.code
       : null;
     const message = typeof providerError?.message === "string"
-      ? providerError.message.replaceAll(key, "[redacted]").replace(/[\\r\\n\\t]+/g, " ").replace(/\\s+/g, " ").trim().slice(0, 240)
+      ? providerError.message.replaceAll(key, "[redacted]").replace(/[\r\n\t]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 240)
       : null;
     return { providerErrorCode: code, providerErrorMessage: message };
   } catch {
@@ -223,7 +223,7 @@ export default async function handler(req: any, res: any) {
   const validationError = validateGeneratorPayload(body);
   if (validationError) return send(res, 400, { error: validationError });
   // Vercel values are raw secrets; tolerate accidental surrounding whitespace or a pasted Bearer prefix.
-  const key = process.env.OPENROUTER_API_KEY?.trim().replace(/^Bearer\\s+/i, "").trim();
+  const key = process.env.OPENROUTER_API_KEY?.trim().replace(/^Bearer\s+/i, "").trim();
   if (!key) return send(res, 503, { error: "Architecture generation is not configured on the server." });
 
   const { name, requirements, instruction, currentArchitecture } = body as { name: string; requirements: string; instruction?: string; currentArchitecture?: unknown };
