@@ -154,7 +154,7 @@ function AuthScreen({ error, onError }: { error: string; onError: (message: stri
         const { data, error: requestError } = await supabase.auth.signUp({
           email: email.trim(),
           password,
-          options: { emailRedirectTo: window.location.origin },
+          options: { emailRedirectTo: window.location.href },
         });
         if (requestError) throw requestError;
         if (!data.session) setMessage("Account created. Check your email to confirm the address, then sign in.");
@@ -185,7 +185,7 @@ function AuthScreen({ error, onError }: { error: string; onError: (message: stri
     try {
       const { error: requestError } = await supabase.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: window.location.origin },
+        options: { redirectTo: window.location.href },
       });
       if (requestError) throw requestError;
     } catch (cause) {
