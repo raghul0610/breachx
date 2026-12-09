@@ -6,6 +6,7 @@ import { ProjectDashboard } from "./components/ProjectDashboard";
 import { AuthGate } from "./components/AuthGate";
 import { AppSectionPage } from "./components/AppSectionPage";
 import { PublicSharePage } from "./pages/PublicSharePage";
+import { OAuthConsentPage } from "./pages/OAuthConsentPage";
 
 type AppMode = "home" | "projects" | "participant" | "settings";
 type WorkspaceSection = "canvas";
@@ -56,8 +57,7 @@ function AppContent() {
 
 export default function App() {
   const sharePath = new RegExp("^/share/([a-f0-9]{64})$").exec(window.location.pathname);
-  if (sharePath) return <PublicSharePage token={sharePath[1]} />;
-
+  const isOAuthConsent = window.location.pathname === "/oauth/consent";
   const [authRequested, setAuthRequested] = useState(() => new URLSearchParams(window.location.search).has("share"));
   const [sessionChecked, setSessionChecked] = useState(false);
 
@@ -76,6 +76,9 @@ export default function App() {
   if (!sessionChecked) {
     return <div className="auth-loading">Restoring your session…</div>;
   }
+
+  if (sharePath) return <PublicSharePage token={sharePath[1]} />;
+  if (isOAuthConsent) return <AuthGate><OAuthConsentPage /></AuthGate>;
 
   if (!authRequested) {
     return (
